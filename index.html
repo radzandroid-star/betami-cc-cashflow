@@ -1340,6 +1340,31 @@
           <button
             type="button"
             data-action="open-settings-section"
+            data-section="sound"
+            class="w-full bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--content)] rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+          >
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="app-icon-tile w-11 h-11 flex items-center justify-center shrink-0" style="--icon-tint:#ec4899">
+                <svg class="duo-icon w-6 h-6" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon class="ico-fill" points="3.5 9.5 8.5 9.5 14 4.5 14 19.5 8.5 14.5 3.5 14.5"/>
+                  <polygon points="3.5 9.5 8.5 9.5 14 4.5 14 19.5 8.5 14.5 3.5 14.5"/>
+                  <path d="M17.5 9a4.2 4.2 0 0 1 0 6"/>
+                  <path d="M20 6.5a7.8 7.8 0 0 1 0 11"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold truncate" data-i18n="menuSound">Sound Effect</div>
+                <div id="set-menu-sub-sound" class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">GTA Cash (Buck Me)</div>
+              </div>
+            </div>
+            <svg class="duo-icon w-4 h-4 text-[var(--muted-foreground)] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="9 6 15 12 9 18"/>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            data-action="open-settings-section"
             data-section="language"
             class="w-full bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--content)] rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
           >
@@ -1702,6 +1727,12 @@
                 </button>
               </div>
             </div>
+          </div>
+
+          <!-- Panel: Sound Effect (10 Options) -->
+          <div id="settings-panel-sound" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <p class="text-xs font-medium text-[var(--muted-foreground)]" data-i18n="soundSelectHint">Pilih efek suara saat mencatat pengeluaran (ketuk untuk mendengar)</p>
+            <div id="sound-options-list" class="space-y-2"></div>
           </div>
 
           <!-- Panel: Language (Indonesian / English) -->
@@ -2297,11 +2328,13 @@
           colNote: 'Catatan',
           colAmount: 'Nominal',
           menuAppearance: 'Tampilan',
+          menuSound: 'Sound Effect',
           menuLanguage: 'Bahasa',
           menuActors: 'Aktor',
           menuCCs: 'Kartu Kredit (CC)',
           menuCategories: 'Jenis Pengeluaran',
           menuBackup: 'Data Backup',
+          soundSelectHint: 'Pilih efek suara saat mencatat pengeluaran (ketuk untuk mendengar)',
           themeLabel: 'Tema',
           themeColor: 'Warna Tema',
           iconTheme: 'Icon Theme',
@@ -2438,11 +2471,13 @@
           colNote: 'Note',
           colAmount: 'Amount',
           menuAppearance: 'Appearance',
+          menuSound: 'Sound Effect',
           menuLanguage: 'Language',
           menuActors: 'Actors',
           menuCCs: 'Credit Cards (CC)',
           menuCategories: 'Expense Categories',
           menuBackup: 'Data Backup',
+          soundSelectHint: 'Choose sound effect when saving an expense (tap to preview)',
           themeLabel: 'Theme',
           themeColor: 'Theme Color',
           iconTheme: 'Icon Theme',
@@ -3147,6 +3182,89 @@
         el.value = raw > 0 ? raw.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
       }
 
+      const SOUND_EFFECTS = [
+        {
+          id: 'gta_cash',
+          nameId: 'GTA Cash (Buck Me)',
+          nameEn: 'GTA Cash (Buck Me)',
+          descId: 'Efek kasir & koin ala GTA',
+          descEn: 'Cash register & coin hit GTA style'
+        },
+        {
+          id: 'mario_coin',
+          nameId: 'Super Coin (Retro 8-Bit)',
+          nameEn: 'Super Coin (Retro 8-Bit)',
+          descId: 'Suara koin klasik ala game Mario',
+          descEn: 'Classic 8-bit arcade coin pickup'
+        },
+        {
+          id: 'level_up',
+          nameId: 'Level Up (RPG)',
+          nameEn: 'Level Up (RPG)',
+          descId: 'Nada naik level ala game RPG',
+          descEn: 'Classic RPG level-up fanfare'
+        },
+        {
+          id: 'apple_pay',
+          nameId: 'Apple Pay Ding',
+          nameEn: 'Apple Pay Ding',
+          descId: 'Denting pembayaran sukses ala iOS',
+          descEn: 'Crisp iOS payment confirmed chime'
+        },
+        {
+          id: 'whatsapp_pop',
+          nameId: 'Bubble Pop (Chat)',
+          nameEn: 'Bubble Pop (Chat)',
+          descId: 'Suara pop lembut ala aplikasi chat',
+          descEn: 'Soft bubble pop like chat apps'
+        },
+        {
+          id: 'discord_bloop',
+          nameId: 'Bloop Notif (Discord)',
+          nameEn: 'Bloop Notif (Discord)',
+          descId: 'Nada notifikasi ganda ala Discord',
+          descEn: 'Familiar double-bloop notification'
+        },
+        {
+          id: 'duolingo_ding',
+          nameId: 'Success Chime (Duolingo)',
+          nameEn: 'Success Chime (Duolingo)',
+          descId: 'Nada jawaban benar yang ceria',
+          descEn: 'Cheerful correct-answer chime'
+        },
+        {
+          id: 'xbox_achieve',
+          nameId: 'Achievement Unlock',
+          nameEn: 'Achievement Unlock',
+          descId: 'Efek trofi terbuka ala konsol game',
+          descEn: 'Console trophy unlock chime'
+        },
+        {
+          id: 'zelda_secret',
+          nameId: 'Treasure Sparkle',
+          nameEn: 'Treasure Sparkle',
+          descId: 'Efek temuan rahasia ala game petualangan',
+          descEn: 'Adventure treasure discovery chime'
+        },
+        {
+          id: 'cash_register',
+          nameId: 'Classic Cash Register',
+          nameEn: 'Classic Cash Register',
+          descId: 'Suara laci kasir & lonceng klasik',
+          descEn: 'Classic mechanical till & brass bell'
+        }
+      ];
+
+      function normalizeSoundEffect(id) {
+        return SOUND_EFFECTS.some(s => s.id === id) ? id : 'gta_cash';
+      }
+
+      function getSoundEffectLabel(id) {
+        const key = normalizeSoundEffect(id);
+        const cfg = SOUND_EFFECTS.find(s => s.id === key) || SOUND_EFFECTS[0];
+        return normalizeLang(store.lang) === 'en' ? cfg.nameEn : cfg.nameId;
+      }
+
       let audioCtx = null;
 
       function getAudioContext() {
@@ -3158,7 +3276,8 @@
         return audioCtx;
       }
 
-      function scheduleBuckMeAudio(ctx) {
+      function scheduleSoundEffect(ctx, soundId) {
+        const id = normalizeSoundEffect(soundId);
         const now = ctx.currentTime + 0.01;
         const master = ctx.createGain();
         master.gain.setValueAtTime(0.45, now);
@@ -3169,90 +3288,250 @@
         master.connect(comp);
         comp.connect(ctx.destination);
 
-        // 1. Crisp cash-register mechanical snap + punch
-        const bufferSize = Math.floor(ctx.sampleRate * 0.045);
-        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const noiseData = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          noiseData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
-        }
-        const noise = ctx.createBufferSource();
-        noise.buffer = noiseBuffer;
-        const noiseFilter = ctx.createBiquadFilter();
-        noiseFilter.type = 'bandpass';
-        noiseFilter.frequency.setValueAtTime(2800, now);
-        noiseFilter.Q.setValueAtTime(1.4, now);
-        const noiseGain = ctx.createGain();
-        noiseGain.gain.setValueAtTime(0.32, now);
-        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
-        noise.connect(noiseFilter);
-        noiseFilter.connect(noiseGain);
-        noiseGain.connect(master);
-        noise.start(now);
-
-        const thumpOsc = ctx.createOscillator();
-        const thumpGain = ctx.createGain();
-        thumpOsc.type = 'triangle';
-        thumpOsc.frequency.setValueAtTime(170, now);
-        thumpOsc.frequency.exponentialRampToValueAtTime(62, now + 0.065);
-        thumpGain.gain.setValueAtTime(0.35, now);
-        thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-        thumpOsc.connect(thumpGain);
-        thumpGain.connect(master);
-        thumpOsc.start(now);
-        thumpOsc.stop(now + 0.075);
-
-        // Helper for metallic cash bell tones
-        function ringTone(freq, startOffset, duration, peakGain, type) {
+        function playTone(freq, startOffset, duration, peakGain, type, attack, endFreq) {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
+          const t0 = now + startOffset;
+          const atk = attack || 0.006;
           osc.type = type || 'sine';
-          osc.frequency.setValueAtTime(freq, now + startOffset);
-          gain.gain.setValueAtTime(0.0001, now + startOffset);
-          gain.gain.linearRampToValueAtTime(peakGain, now + startOffset + 0.006);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + startOffset + duration);
+          osc.frequency.setValueAtTime(freq, t0);
+          if (endFreq && endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + duration);
+          }
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(peakGain, t0 + atk);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t0 + duration);
           osc.connect(gain);
           gain.connect(master);
-          osc.start(now + startOffset);
-          osc.stop(now + startOffset + duration + 0.02);
+          osc.start(t0);
+          osc.stop(t0 + duration + 0.025);
         }
 
-        // 2. First cash chime ("ka-")
-        ringTone(987.77, 0.045, 0.22, 0.24, 'triangle');
-        ringTone(1318.51, 0.045, 0.24, 0.28, 'sine');
-        ringTone(2637.02, 0.045, 0.16, 0.11, 'sine');
+        function playFilteredNoise(startOffset, duration, centerFreq, qVal, peakGain) {
+          const t0 = now + startOffset;
+          const bufferSize = Math.max(64, Math.floor(ctx.sampleRate * duration));
+          const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const noiseData = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            noiseData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = noiseBuffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(centerFreq, t0);
+          filter.Q.setValueAtTime(qVal, t0);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(peakGain, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(master);
+          noise.start(t0);
+        }
 
-        // 3. Second triumphant metallic ring ("-ching!" GTA cash hit)
-        ringTone(1318.51, 0.115, 0.42, 0.24, 'triangle');
-        ringTone(1661.22, 0.115, 0.46, 0.28, 'sine');
-        ringTone(1975.53, 0.12, 0.50, 0.30, 'sine');
-        ringTone(3951.07, 0.12, 0.32, 0.13, 'sine');
+        switch (id) {
+          case 'mario_coin': {
+            // Retro 8-bit B5 -> E6 square chime softened via subtle low-pass
+            const lp = ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(3600, now);
+            lp.connect(master);
 
-        // 4. Warm modern sub-bass drop accent
-        const subOsc = ctx.createOscillator();
-        const subGain = ctx.createGain();
-        subOsc.type = 'sine';
-        subOsc.frequency.setValueAtTime(110, now + 0.11);
-        subOsc.frequency.exponentialRampToValueAtTime(73.42, now + 0.30);
-        subGain.gain.setValueAtTime(0.0001, now + 0.11);
-        subGain.gain.linearRampToValueAtTime(0.24, now + 0.125);
-        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-        subOsc.connect(subGain);
-        subGain.connect(master);
-        subOsc.start(now + 0.11);
-        subOsc.stop(now + 0.36);
+            const notes = [
+              { f: 987.77, s: 0, d: 0.085, g: 0.24 },
+              { f: 1318.51, s: 0.075, d: 0.36, g: 0.26 }
+            ];
+            notes.forEach(n => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(n.f, now + n.s);
+              gain.gain.setValueAtTime(0.0001, now + n.s);
+              gain.gain.linearRampToValueAtTime(n.g, now + n.s + 0.005);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + n.s + n.d);
+              osc.connect(gain);
+              gain.connect(lp);
+              osc.start(now + n.s);
+              osc.stop(now + n.s + n.d + 0.02);
+            });
+            break;
+          }
+
+          case 'level_up': {
+            // Classic RPG Level Up ascending arpeggio (C5 - E5 - G5 - C6 + shimmer)
+            const arp = [
+              { f: 523.25, s: 0.00, d: 0.14, g: 0.22 },
+              { f: 659.25, s: 0.07, d: 0.14, g: 0.24 },
+              { f: 783.99, s: 0.14, d: 0.16, g: 0.26 },
+              { f: 1046.50, s: 0.21, d: 0.44, g: 0.30 }
+            ];
+            arp.forEach(n => {
+              playTone(n.f, n.s, n.d, n.g, 'triangle', 0.006);
+              playTone(n.f * 2, n.s, n.d * 0.75, n.g * 0.32, 'sine', 0.006);
+            });
+            playTone(1318.51, 0.22, 0.38, 0.16, 'sine', 0.01);
+            playTone(1567.98, 0.23, 0.42, 0.15, 'sine', 0.01);
+            break;
+          }
+
+          case 'apple_pay': {
+            // Ultra-clean glassy iOS two-tone confirmation bell (E6 -> B6)
+            playTone(1318.51, 0.00, 0.36, 0.28, 'sine', 0.004);
+            playTone(2637.02, 0.00, 0.18, 0.09, 'sine', 0.004);
+            playTone(1975.53, 0.11, 0.52, 0.32, 'sine', 0.004);
+            playTone(3951.07, 0.11, 0.26, 0.09, 'sine', 0.004);
+            break;
+          }
+
+          case 'whatsapp_pop': {
+            // Soft chat-app bubble pop with warm upward pitch sweep
+            playTone(280, 0.00, 0.075, 0.34, 'sine', 0.004, 860);
+            playTone(620, 0.02, 0.09, 0.18, 'triangle', 0.004, 1280);
+            playTone(1380, 0.045, 0.12, 0.12, 'sine', 0.005);
+            break;
+          }
+
+          case 'discord_bloop': {
+            // Familiar warm dual-bloop marimba notification (G5 -> C6)
+            playTone(783.99, 0.00, 0.14, 0.28, 'sine', 0.008);
+            playTone(392.00, 0.00, 0.12, 0.12, 'triangle', 0.008);
+            playTone(1046.50, 0.105, 0.26, 0.32, 'sine', 0.008);
+            playTone(523.25, 0.105, 0.20, 0.13, 'triangle', 0.008);
+            break;
+          }
+
+          case 'duolingo_ding': {
+            // Cheerful learning-app ascending chime (G5 - B5 - D6 - G6)
+            playTone(783.99, 0.00, 0.16, 0.24, 'triangle', 0.005);
+            playTone(987.77, 0.065, 0.18, 0.24, 'triangle', 0.005);
+            playTone(1174.66, 0.13, 0.22, 0.25, 'sine', 0.005);
+            playTone(1567.98, 0.19, 0.42, 0.30, 'sine', 0.005);
+            playTone(3135.96, 0.19, 0.22, 0.08, 'sine', 0.005);
+            break;
+          }
+
+          case 'xbox_achieve': {
+            // Resonant console trophy/achievement chime swell (D5 -> A5 -> D6 + F#6)
+            playTone(293.66, 0.00, 0.55, 0.18, 'sine', 0.015);
+            playTone(587.33, 0.00, 0.36, 0.24, 'triangle', 0.008);
+            playTone(880.00, 0.11, 0.44, 0.26, 'sine', 0.008);
+            playTone(1174.66, 0.21, 0.62, 0.28, 'sine', 0.012);
+            playTone(1479.98, 0.22, 0.58, 0.18, 'sine', 0.018);
+            playTone(2349.32, 0.23, 0.40, 0.08, 'sine', 0.02);
+            break;
+          }
+
+          case 'zelda_secret': {
+            // Classic adventure secret discovery 8-note sparkle chime
+            const seq = [783.99, 739.99, 622.25, 440.00, 415.30, 659.25, 830.61, 1046.50];
+            seq.forEach((f, idx) => {
+              const isLast = idx === seq.length - 1;
+              const start = idx * 0.068;
+              const dur = isLast ? 0.42 : 0.13;
+              playTone(f, start, dur, isLast ? 0.30 : 0.22, 'triangle', 0.005);
+              playTone(f * 2, start, dur * 0.65, isLast ? 0.12 : 0.07, 'sine', 0.005);
+            });
+            break;
+          }
+
+          case 'cash_register': {
+            // Classic mechanical drawer clack + bright double brass bell
+            playFilteredNoise(0.00, 0.055, 2200, 1.2, 0.36);
+            playTone(140, 0.00, 0.07, 0.30, 'triangle', 0.004, 58);
+            playFilteredNoise(0.055, 0.04, 3400, 1.6, 0.24);
+            playTone(2093.00, 0.095, 0.55, 0.28, 'sine', 0.004);
+            playTone(3135.96, 0.095, 0.44, 0.20, 'sine', 0.004);
+            playTone(4320.00, 0.095, 0.24, 0.11, 'sine', 0.004);
+            playTone(2093.00, 0.18, 0.60, 0.24, 'sine', 0.004);
+            playTone(3135.96, 0.18, 0.50, 0.18, 'sine', 0.004);
+            break;
+          }
+
+          case 'gta_cash':
+          default: {
+            // 1. Crisp cash-register mechanical snap + punch
+            playFilteredNoise(0.00, 0.045, 2800, 1.4, 0.32);
+            playTone(170, 0.00, 0.07, 0.35, 'triangle', 0.004, 62);
+            // 2. First cash chime ("ka-")
+            playTone(987.77, 0.045, 0.22, 0.24, 'triangle', 0.006);
+            playTone(1318.51, 0.045, 0.24, 0.28, 'sine', 0.006);
+            playTone(2637.02, 0.045, 0.16, 0.11, 'sine', 0.006);
+            // 3. Second triumphant metallic ring ("-ching!" GTA cash hit)
+            playTone(1318.51, 0.115, 0.42, 0.24, 'triangle', 0.006);
+            playTone(1661.22, 0.115, 0.46, 0.28, 'sine', 0.006);
+            playTone(1975.53, 0.12, 0.50, 0.30, 'sine', 0.006);
+            playTone(3951.07, 0.12, 0.32, 0.13, 'sine', 0.006);
+            // 4. Warm modern sub-bass drop accent
+            playTone(110, 0.11, 0.25, 0.24, 'sine', 0.015, 73.42);
+            break;
+          }
+        }
       }
 
-      function playBuckMeSound() {
+      function playSoundEffect(soundId) {
+        const id = normalizeSoundEffect(soundId || store.soundEffect);
         try {
           const ctx = getAudioContext();
           if (!ctx) return;
           if (ctx.state === 'suspended') {
-            ctx.resume().then(() => scheduleBuckMeAudio(ctx)).catch(() => {});
+            ctx.resume().then(() => scheduleSoundEffect(ctx, id)).catch(() => {});
           } else {
-            scheduleBuckMeAudio(ctx);
+            scheduleSoundEffect(ctx, id);
           }
         } catch (_) {}
+      }
+
+      function playBuckMeSound() {
+        playSoundEffect(store.soundEffect);
+      }
+
+      function renderSoundOptions() {
+        const listEl = document.getElementById('sound-options-list');
+        if (!listEl) return;
+        const activeId = normalizeSoundEffect(store.soundEffect);
+        const isEn = normalizeLang(store.lang) === 'en';
+
+        listEl.innerHTML = SOUND_EFFECTS.map((item, idx) => {
+          const isSelected = item.id === activeId;
+          const title = isEn ? item.nameEn : item.nameId;
+          const desc = isEn ? item.descEn : item.descId;
+          return `
+            <button
+              type="button"
+              data-action="set-sound-effect"
+              data-sound="${esc(item.id)}"
+              class="icon-theme-option-btn ${isSelected ? 'is-active' : ''} w-full px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-left cursor-pointer"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border)] bg-[var(--card)] ${isSelected ? 'text-[var(--primary)] border-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">
+                  <svg class="duo-icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                    <polygon class="ico-fill" points="6 4.5 19.5 12 6 19.5"/>
+                    <polygon points="6 4.5 19.5 12 6 19.5"/>
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate">${idx + 1}. ${esc(title)}</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] truncate">${esc(desc)}</div>
+                </div>
+              </div>
+              <svg class="sound-check ${isSelected ? '' : 'hidden'} duo-icon w-4 h-4 shrink-0 text-[var(--primary)]" viewBox="0 0 24 24" aria-hidden="true">
+                <polyline points="4.5 12.5 9.5 17.5 19.5 7"></polyline>
+              </svg>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function applySoundEffect(soundId, persist) {
+        const next = normalizeSoundEffect(soundId);
+        store.soundEffect = next;
+        if (persist) {
+          saveData(store);
+        }
+        updateSettingsMenuSummaries();
+        renderSoundOptions();
+        return next;
       }
 
       let successPopupTimer = null;
@@ -3387,6 +3666,7 @@
       function getSettingsSectionTitle(sec) {
         const map = {
           appearance: t('menuAppearance'),
+          sound: t('menuSound'),
           language: t('menuLanguage'),
           actors: t('menuActors'),
           ccs: t('menuCCs'),
@@ -3401,9 +3681,11 @@
         const accentLabel = getAccentLabel(normalizeAccentColor(store.accentColor));
         const iconThemeLabel = getIconThemeShortLabel(normalizeIconTheme(store.iconTheme));
         const fontLabel = getFontSizeLabel(normalizeFontSize(store.fontSize));
+        const soundLabel = getSoundEffectLabel(store.soundEffect);
         const langLabel = normalizeLang(store.lang) === 'en' ? 'English' : 'Indonesia';
 
         const elApp = document.getElementById('set-menu-sub-appearance');
+        const elSound = document.getElementById('set-menu-sub-sound');
         const elLang = document.getElementById('set-menu-sub-language');
         const elAct = document.getElementById('set-menu-sub-actors');
         const elCC = document.getElementById('set-menu-sub-ccs');
@@ -3411,6 +3693,7 @@
         const elBak = document.getElementById('set-menu-sub-backup');
 
         if (elApp) elApp.textContent = `${themeLabel} · ${accentLabel} · ${iconThemeLabel} · ${fontLabel}`;
+        if (elSound) elSound.textContent = soundLabel;
         if (elLang) elLang.textContent = langLabel;
         if (elAct) elAct.textContent = `${store.actors.length} ${t('actorsUnit')}`;
         if (elCC) elCC.textContent = `${store.ccs.length} ${t('cardsUnit')}`;
@@ -3425,6 +3708,7 @@
         const subEl = document.getElementById('settings-subview');
         const titleEl = document.getElementById('settings-subview-title');
         const panelApp = document.getElementById('settings-panel-appearance');
+        const panelSound = document.getElementById('settings-panel-sound');
         const panelLang = document.getElementById('settings-panel-language');
         const panelCrud = document.getElementById('settings-panel-crud');
         const panelBackup = document.getElementById('settings-panel-backup');
@@ -3440,9 +3724,15 @@
 
         const isCrud = currentSettingsSection === 'actors' || currentSettingsSection === 'ccs' || currentSettingsSection === 'categories';
         if (panelApp) panelApp.classList.toggle('hidden', currentSettingsSection !== 'appearance');
+        if (panelSound) panelSound.classList.toggle('hidden', currentSettingsSection !== 'sound');
         if (panelLang) panelLang.classList.toggle('hidden', currentSettingsSection !== 'language');
         if (panelCrud) panelCrud.classList.toggle('hidden', !isCrud);
         if (panelBackup) panelBackup.classList.toggle('hidden', currentSettingsSection !== 'backup');
+
+        if (currentSettingsSection === 'sound') {
+          renderSoundOptions();
+          return;
+        }
 
         if (!isCrud) return;
         currentSettingsTab = currentSettingsSection;
@@ -4732,6 +5022,12 @@
             showToast(`${t('iconTheme')}: ${getIconThemeLabel(mode)}`);
             break;
           }
+          case 'set-sound-effect': {
+            const snd = applySoundEffect(trigger.dataset.sound, true);
+            playSoundEffect(snd);
+            showToast(`${t('menuSound')}: ${getSoundEffectLabel(snd)}`);
+            break;
+          }
           case 'set-header-bg': {
             const key = applyHeaderBg(trigger.dataset.headerBg, true);
             showToast(`Header ${getHeaderLabel(key)}`);
@@ -4974,7 +5270,7 @@
           }
           case 'open-settings-section': {
             const sec = trigger.dataset.section;
-            if (['appearance', 'language', 'actors', 'ccs', 'categories', 'backup'].includes(sec)) {
+            if (['appearance', 'sound', 'language', 'actors', 'ccs', 'categories', 'backup'].includes(sec)) {
               currentSettingsSection = sec;
               if (sec === 'actors' || sec === 'ccs' || sec === 'categories') {
                 currentSettingsTab = sec;
@@ -5316,6 +5612,7 @@
             lang: normalizeLang(store.lang),
             accentColor: normalizeAccentColor(store.accentColor),
             iconTheme: normalizeIconTheme(store.iconTheme),
+            soundEffect: normalizeSoundEffect(store.soundEffect),
             headerBg: normalizeHeaderBg(store.headerBg),
             fontSize: normalizeFontSize(store.fontSize),
             actors: store.actors,
@@ -5398,6 +5695,7 @@
             lang: normalizeLang(src.lang),
             accentColor: normalizeAccentColor(src.accentColor),
             iconTheme: normalizeIconTheme(src.iconTheme),
+            soundEffect: normalizeSoundEffect(src.soundEffect),
             headerBg: normalizeHeaderBg(src.headerBg),
             fontSize: normalizeFontSize(src.fontSize),
             actors: src.actors.filter(a => a && a.id && a.name).map(a => ({
@@ -5457,6 +5755,7 @@
           applyTheme(store.theme, false);
           applyAccentColor(store.accentColor, false);
           applyIconTheme(store.iconTheme, false);
+          applySoundEffect(store.soundEffect, false);
           applyHeaderBg(store.headerBg, false);
           applyFontSize(store.fontSize, false);
           applyLanguage(store.lang, false);
@@ -5516,6 +5815,7 @@
       applyTheme(store.theme || 'white', false);
       applyAccentColor(store.accentColor || 'blue', false);
       applyIconTheme(store.iconTheme || 'flat-clean', false);
+      applySoundEffect(store.soundEffect || 'gta_cash', false);
       applyHeaderBg(store.headerBg || 'default', false);
       applyFontSize(store.fontSize || 'standar', false);
       applyLanguage(store.lang || 'id', false);
