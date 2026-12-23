@@ -813,8 +813,8 @@
         </div>
 
         <!-- Horizontal Bar Chart Card -->
-        <div id="report-chart-card" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5">
-          <div class="flex items-center justify-between gap-2">
+        <div id="report-chart-card" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-bold" data-i18n="expenseChart">Grafik Pengeluaran</h3>
             <div class="flex items-center gap-1 p-1 rounded-xl bg-[var(--content)] border border-[var(--card-border)] shrink-0">
               <button type="button" data-action="set-report-chart" data-group="category" class="seg-tab-btn px-2.5 py-1 rounded-lg text-xs is-active" data-i18n="chartCategory">Jenis</button>
@@ -822,6 +822,57 @@
               <button type="button" data-action="set-report-chart" data-group="actor" class="seg-tab-btn px-2.5 py-1 rounded-lg text-xs" data-i18n="chartActor">Aktor</button>
             </div>
           </div>
+
+          <!-- Chart Date Range -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="chart-start-date" class="block text-[11px] font-semibold text-[var(--muted-foreground)] mb-1" data-i18n="fromDate">Dari Tanggal</label>
+              <input
+                id="chart-start-date"
+                type="date"
+                class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+              />
+            </div>
+            <div>
+              <label for="chart-end-date" class="block text-[11px] font-semibold text-[var(--muted-foreground)] mb-1" data-i18n="toDate">Sampai Tanggal</label>
+              <input
+                id="chart-end-date"
+                type="date"
+                class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+              />
+            </div>
+          </div>
+
+          <!-- Chart Filters (Actor, CC, Category) -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <select id="chart-filter-actor" aria-label="Filter Aktor Grafik" class="w-full text-xs rounded-xl border border-[var(--border)] bg-[var(--content)] px-2.5 py-2 text-[var(--foreground)]"></select>
+            <select id="chart-filter-cc" aria-label="Filter CC Grafik" class="w-full text-xs rounded-xl border border-[var(--border)] bg-[var(--content)] px-2.5 py-2 text-[var(--foreground)]"></select>
+            <select id="chart-filter-category" aria-label="Filter Jenis Grafik" class="col-span-2 sm:col-span-1 w-full text-xs rounded-xl border border-[var(--border)] bg-[var(--content)] px-2.5 py-2 text-[var(--foreground)]"></select>
+          </div>
+
+          <!-- Chart Total Bill Summary -->
+          <div id="chart-summary-box" class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] px-3.5 py-2.5 space-y-1">
+            <div class="flex items-baseline justify-between gap-2">
+              <span id="chart-summary-title" class="text-xs font-semibold text-[var(--muted-foreground)] truncate min-w-0" data-i18n="totalBill">Total Tagihan</span>
+              <span id="chart-summary-total" class="text-base sm:text-lg font-extrabold tracking-tight tabular-nums shrink-0 text-right">Rp 0</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)]">
+              <span id="chart-summary-meta" class="truncate min-w-0"></span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="tabular-nums"><span id="chart-summary-count" class="font-bold text-[var(--foreground)]">0</span> <span data-i18n="transactionsUnit">transaksi</span></span>
+                <button
+                  id="btn-reset-chart-filters"
+                  type="button"
+                  data-action="reset-chart-filters"
+                  class="hidden text-[11px] font-bold text-[var(--link)] hover:underline cursor-pointer"
+                  data-i18n="resetFilter"
+                >
+                  Reset Filter
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div id="report-bar-chart" class="space-y-3"></div>
         </div>
 
@@ -1660,6 +1711,12 @@
       let reportFilterCC = '';
       let reportFilterCategory = '';
       let reportChartGroup = 'category';
+      let chartStartDate = reportStartDate;
+      let chartEndDate = reportEndDate;
+      let chartDateCustom = false;
+      let chartFilterActor = '';
+      let chartFilterCC = '';
+      let chartFilterCategory = '';
 
       let formSelectedActor = '';
       let formSelectedCC = '';
@@ -1754,6 +1811,7 @@
           fromDate: 'Dari Tanggal',
           toDate: 'Sampai Tanggal',
           expenseChart: 'Grafik Pengeluaran',
+          totalBill: 'Total Tagihan',
           chartCategory: 'Jenis',
           chartActor: 'Aktor',
           reportTable: 'Tabel Laporan',
@@ -1861,6 +1919,7 @@
           fromDate: 'From Date',
           toDate: 'To Date',
           expenseChart: 'Expense Chart',
+          totalBill: 'Total Bill',
           chartCategory: 'Category',
           chartActor: 'Actor',
           reportTable: 'Report Table',
@@ -3006,18 +3065,93 @@
           store.categories.map(k => `<option value="${esc(k.id)}" ${reportFilterCategory === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('');
       }
 
-      function renderReportChart(rows, total) {
+      function getNormalizedChartRange() {
+        const s = chartStartDate || reportStartDate || toDateKey(new Date());
+        const e = chartEndDate || s;
+        return s <= e ? { from: s, to: e } : { from: e, to: s };
+      }
+
+      function getChartExpenses() {
+        const { from, to } = getNormalizedChartRange();
+        return store.expenses
+          .filter(item => item.date >= from && item.date <= to)
+          .filter(item => (!chartFilterActor || item.actorId === chartFilterActor))
+          .filter(item => (!chartFilterCC || item.ccId === chartFilterCC))
+          .filter(item => (!chartFilterCategory || item.categoryId === chartFilterCategory))
+          .sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
+      }
+
+      function populateChartFilterSelects() {
+        const actorEl = document.getElementById('chart-filter-actor');
+        const ccEl = document.getElementById('chart-filter-cc');
+        const catEl = document.getElementById('chart-filter-category');
+        if (actorEl) {
+          actorEl.innerHTML = `<option value="">${esc(t('allActors'))}</option>` +
+            store.actors.map(a => `<option value="${esc(a.id)}" ${chartFilterActor === a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('');
+        }
+        if (ccEl) {
+          ccEl.innerHTML = `<option value="">${esc(t('allCCs'))}</option>` +
+            store.ccs.map(c => `<option value="${esc(c.id)}" ${chartFilterCC === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+        }
+        if (catEl) {
+          catEl.innerHTML = `<option value="">${esc(t('allCategories'))}</option>` +
+            store.categories.map(k => `<option value="${esc(k.id)}" ${chartFilterCategory === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('');
+        }
+      }
+
+      function renderReportChart() {
         const card = document.getElementById('report-chart-card');
         const list = document.getElementById('report-bar-chart');
         if (!card || !list) return;
+
+        const chartStartInput = document.getElementById('chart-start-date');
+        const chartEndInput = document.getElementById('chart-end-date');
+        if (chartStartInput) chartStartInput.value = chartStartDate;
+        if (chartEndInput) chartEndInput.value = chartEndDate;
+
+        populateChartFilterSelects();
 
         document.querySelectorAll('[data-action="set-report-chart"]').forEach(btn => {
           btn.classList.toggle('is-active', btn.dataset.group === reportChartGroup);
         });
 
+        const { from, to } = getNormalizedChartRange();
+        const rows = getChartExpenses();
+        const total = rows.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+        const titleParts = [t('totalBill')];
+        if (chartFilterActor) titleParts.push(findActor(chartFilterActor).name);
+        if (chartFilterCC) titleParts.push(findCC(chartFilterCC).name);
+        if (!chartFilterActor && !chartFilterCC && chartFilterCategory) {
+          titleParts.push(findCategory(chartFilterCategory).name);
+        }
+
+        const titleEl = document.getElementById('chart-summary-title');
+        const totalEl = document.getElementById('chart-summary-total');
+        const metaEl = document.getElementById('chart-summary-meta');
+        const countEl = document.getElementById('chart-summary-count');
+        const resetBtn = document.getElementById('btn-reset-chart-filters');
+
+        if (titleEl) titleEl.textContent = titleParts.join(' · ');
+        if (totalEl) totalEl.textContent = formatRupiah(total);
+        if (metaEl) {
+          metaEl.textContent = from === to
+            ? formatRangeDate(from)
+            : `${formatRangeDate(from)} – ${formatRangeDate(to)}`;
+        }
+        if (countEl) countEl.textContent = String(rows.length);
+        if (resetBtn) {
+          const hasCustom = Boolean(chartFilterActor || chartFilterCC || chartFilterCategory || chartDateCustom);
+          resetBtn.classList.toggle('hidden', !hasCustom);
+        }
+
         if (!rows || rows.length === 0 || total <= 0) {
-          card.classList.add('hidden');
-          list.innerHTML = '';
+          const hasFilters = Boolean(chartFilterActor || chartFilterCC || chartFilterCategory);
+          list.innerHTML = `
+            <p class="text-xs font-medium text-[var(--muted-foreground)] text-center py-5">
+              ${hasFilters ? esc(t('noFilterResults')) : esc(t('noExpensesInRange'))}
+            </p>
+          `;
           return;
         }
 
@@ -3035,21 +3169,59 @@
             key = item.categoryId;
             meta = findCategory(item.categoryId);
           }
-          const cur = bucket.get(key) || { label: meta.name, color: meta.color, sum: 0 };
-          cur.sum += Number(item.amount || 0);
+          const cur = bucket.get(key) || { label: meta.name, color: meta.color, sum: 0, count: 0, sub: new Map() };
+          const amt = Number(item.amount || 0);
+          cur.sum += amt;
+          cur.count += 1;
+
+          if (reportChartGroup === 'actor') {
+            const cc = findCC(item.ccId);
+            const subItem = cur.sub.get(item.ccId) || { label: cc.name, color: cc.color, sum: 0, count: 0 };
+            subItem.sum += amt;
+            subItem.count += 1;
+            cur.sub.set(item.ccId, subItem);
+          } else if (reportChartGroup === 'cc') {
+            const actor = findActor(item.actorId);
+            const subItem = cur.sub.get(item.actorId) || { label: actor.name, color: actor.color, sum: 0, count: 0 };
+            subItem.sum += amt;
+            subItem.count += 1;
+            cur.sub.set(item.actorId, subItem);
+          }
+
           bucket.set(key, cur);
         }
 
         const entries = Array.from(bucket.values()).sort((a, b) => b.sum - a.sum);
-        card.classList.remove('hidden');
         list.innerHTML = entries.map(entry => {
           const rawPct = total > 0 ? (entry.sum / total) * 100 : 0;
           const pctLabel = rawPct > 0 && rawPct < 1 ? '<1' : String(Math.round(rawPct));
           const barWidth = entry.sum > 0 ? Math.max(2, Math.min(100, rawPct)) : 0;
+
+          let detailHTML = '';
+          if ((reportChartGroup === 'actor' || reportChartGroup === 'cc') && entry.sub.size > 0) {
+            const subEntries = Array.from(entry.sub.values()).sort((a, b) => b.sum - a.sum);
+            detailHTML = `
+              <div class="mt-2 pt-1.5 space-y-1 pl-2.5 border-l-2 border-[var(--border)]">
+                ${subEntries.map(sub => `
+                  <div class="flex items-baseline justify-between gap-2 text-[11px]">
+                    <span class="min-w-0 truncate">
+                      <span class="font-bold" style="color:${reportChartGroup === 'actor' ? sub.color : 'var(--foreground)'}">${esc(sub.label)}</span>
+                      <span class="text-[var(--muted-foreground)] ml-1 tabular-nums">(${sub.count})</span>
+                    </span>
+                    <span class="font-bold tabular-nums shrink-0 text-right">${formatRupiah(sub.sum)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          }
+
           return `
             <div class="space-y-1.5">
               <div class="flex items-baseline justify-between gap-2 text-xs">
-                <span class="font-bold truncate min-w-0" style="color:${entry.color}">${esc(entry.label)}</span>
+                <span class="min-w-0 truncate">
+                  <span class="font-bold" style="color:${entry.color}">${esc(entry.label)}</span>
+                  <span class="text-[11px] text-[var(--muted-foreground)] ml-1 tabular-nums">(${entry.count})</span>
+                </span>
                 <span class="shrink-0 tabular-nums text-right">
                   <span class="font-bold text-[var(--foreground)]">${formatRupiah(entry.sum)}</span>
                   <span class="text-[var(--muted-foreground)] ml-1.5">${pctLabel}%</span>
@@ -3058,6 +3230,7 @@
               <div class="chart-bar-track">
                 <div class="chart-bar-fill" style="width:${barWidth.toFixed(2)}%;background:${entry.color}"></div>
               </div>
+              ${detailHTML}
             </div>
           `;
         }).join('');
@@ -3103,7 +3276,7 @@
           ccList.innerHTML = '';
         }
 
-        renderReportChart(rows, total);
+        renderReportChart();
 
         const tableWrap = document.getElementById('report-table-wrap');
         if (rows.length === 0) {
@@ -3379,12 +3552,19 @@
             const group = trigger.dataset.group;
             if (group === 'category' || group === 'cc' || group === 'actor') {
               reportChartGroup = group;
-              const rows = getReportExpenses();
-              const total = rows.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-              renderReportChart(rows, total);
+              renderReportChart();
             }
             break;
           }
+          case 'reset-chart-filters':
+            chartFilterActor = '';
+            chartFilterCC = '';
+            chartFilterCategory = '';
+            chartDateCustom = false;
+            chartStartDate = reportStartDate;
+            chartEndDate = reportEndDate;
+            renderReportChart();
+            break;
           case 'clear-filters':
             filterActor = '';
             filterCC = '';
@@ -3467,6 +3647,7 @@
             store.actors = store.actors.filter(a => a.id !== id);
             if (filterActor === id) filterActor = '';
             if (reportFilterActor === id) reportFilterActor = '';
+            if (chartFilterActor === id) chartFilterActor = '';
             if (editingSettingsId === id) editingSettingsId = null;
             saveData(store);
             showToast(t('toastDeleted'));
@@ -3478,6 +3659,7 @@
             store.ccs = store.ccs.filter(c => c.id !== id);
             if (filterCC === id) filterCC = '';
             if (reportFilterCC === id) reportFilterCC = '';
+            if (chartFilterCC === id) chartFilterCC = '';
             if (editingSettingsId === id) editingSettingsId = null;
             saveData(store);
             showToast(t('toastDeleted'));
@@ -3489,6 +3671,7 @@
             store.categories = store.categories.filter(k => k.id !== id);
             if (filterCategory === id) filterCategory = '';
             if (reportFilterCategory === id) reportFilterCategory = '';
+            if (chartFilterCategory === id) chartFilterCategory = '';
             if (editingSettingsId === id) editingSettingsId = null;
             saveData(store);
             showToast(t('toastDeleted'));
@@ -3624,6 +3807,7 @@
       document.getElementById('report-start-date').addEventListener('change', (e) => {
         if (e.target.value) {
           reportStartDate = e.target.value;
+          if (!chartDateCustom) chartStartDate = reportStartDate;
           renderReport();
         }
       });
@@ -3631,8 +3815,34 @@
       document.getElementById('report-end-date').addEventListener('change', (e) => {
         if (e.target.value) {
           reportEndDate = e.target.value;
+          if (!chartDateCustom) chartEndDate = reportEndDate;
           renderReport();
         }
+      });
+
+      document.getElementById('chart-start-date').addEventListener('change', (e) => {
+        if (e.target.value) {
+          chartStartDate = e.target.value;
+          chartDateCustom = true;
+          renderReportChart();
+        }
+      });
+
+      document.getElementById('chart-end-date').addEventListener('change', (e) => {
+        if (e.target.value) {
+          chartEndDate = e.target.value;
+          chartDateCustom = true;
+          renderReportChart();
+        }
+      });
+
+      ['chart-filter-actor', 'chart-filter-cc', 'chart-filter-category'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          chartFilterActor = document.getElementById('chart-filter-actor').value;
+          chartFilterCC = document.getElementById('chart-filter-cc').value;
+          chartFilterCategory = document.getElementById('chart-filter-category').value;
+          renderReportChart();
+        });
       });
 
       ['report-filter-actor', 'report-filter-cc', 'report-filter-category'].forEach(id => {
@@ -3770,6 +3980,12 @@
           reportFilterActor = '';
           reportFilterCC = '';
           reportFilterCategory = '';
+          chartFilterActor = '';
+          chartFilterCC = '';
+          chartFilterCategory = '';
+          chartDateCustom = false;
+          chartStartDate = reportStartDate;
+          chartEndDate = reportEndDate;
           editingSettingsId = null;
 
           saveData(store);
