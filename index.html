@@ -854,7 +854,7 @@
               </div>
               <h3 class="text-sm font-bold truncate" data-i18n="expenseChart">Grafik Pengeluaran</h3>
             </div>
-            <div class="flex items-center gap-1 p-1 rounded-xl bg-[var(--content)] border border-[var(--card-border)] shrink-0">
+            <div class="ml-auto flex items-center gap-1 p-1 rounded-xl bg-[var(--content)] border border-[var(--card-border)] shrink-0">
               <button type="button" data-action="set-report-chart" data-group="category" class="seg-tab-btn px-2.5 py-1 rounded-lg text-xs is-active" data-i18n="chartCategory">Jenis</button>
               <button type="button" data-action="set-report-chart" data-group="cc" class="seg-tab-btn px-2.5 py-1 rounded-lg text-xs">CC</button>
               <button type="button" data-action="set-report-chart" data-group="actor" class="seg-tab-btn px-2.5 py-1 rounded-lg text-xs" data-i18n="chartActor">Aktor</button>
@@ -936,37 +936,15 @@
 
         <!-- Custom Manual Summary Expense Table -->
         <div id="report-manual-summary-card" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="app-icon-tile w-8 h-8 flex items-center justify-center shrink-0 text-white" style="--icon-tint:var(--chart-6)">
-                <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path fill-rule="evenodd" clip-rule="evenodd" d="M5 2.5A2.5 2.5 0 0 0 2.5 5v10A2.5 2.5 0 0 0 5 17.5h10a2.5 2.5 0 0 0 2.5-2.5V5A2.5 2.5 0 0 0 15 2.5H5ZM5.5 5.25a.75.75 0 0 0-.75.75v2c0 .41.34.75.75.75h9a.75.75 0 0 0 .75-.75V6a.75.75 0 0 0-.75-.75h-9ZM6 10.75a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm4 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm4 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2ZM6 14a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm4 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm4 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/>
-                </svg>
-              </div>
-              <div class="min-w-0">
-                <h3 class="text-sm font-bold truncate" data-i18n="summaryExpense">Summary Expense</h3>
-                <p class="text-[11px] text-[var(--muted-foreground)] truncate" data-i18n="summaryExpenseHint">Input manual tagihan per aktor &amp; CC (bisa minus)</p>
-              </div>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="app-icon-tile w-8 h-8 flex items-center justify-center shrink-0 text-white" style="--icon-tint:var(--chart-6)">
+              <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M5 2.5A2.5 2.5 0 0 0 2.5 5v10A2.5 2.5 0 0 0 5 17.5h10a2.5 2.5 0 0 0 2.5-2.5V5A2.5 2.5 0 0 0 15 2.5H5ZM5.5 5.25a.75.75 0 0 0-.75.75v2c0 .41.34.75.75.75h9a.75.75 0 0 0 .75-.75V6a.75.75 0 0 0-.75-.75h-9ZM6 10.75a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm4 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm4 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2ZM6 14a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm4 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm4 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/>
+              </svg>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button
-                id="btn-copy-manual-summary"
-                type="button"
-                data-action="copy-manual-summary"
-                class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] transition-colors cursor-pointer"
-                data-i18n="copySummary"
-              >
-                Copy Tabel
-              </button>
-              <button
-                id="btn-reset-manual-summary"
-                type="button"
-                data-action="reset-manual-summary"
-                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] text-[var(--error)] hover:bg-[var(--content)] transition-colors cursor-pointer"
-                data-i18n="resetSummary"
-              >
-                Reset
-              </button>
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold truncate" data-i18n="summaryExpense">Summary Expense</h3>
+              <p class="text-[11px] text-[var(--muted-foreground)] truncate" data-i18n="summaryExpenseHint">Input manual tagihan per aktor &amp; CC (bisa minus)</p>
             </div>
           </div>
 
@@ -1099,7 +1077,7 @@
         <div class="space-y-3.5">
           <!-- Export & Filter Bar -->
           <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 min-w-0">
               <div class="app-icon-tile w-8 h-8 flex items-center justify-center shrink-0 text-white" style="--icon-tint:var(--chart-5)">
                 <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="3" y="3.5" width="14" height="13" rx="2"/>
@@ -1108,23 +1086,23 @@
                   <line x1="8.5" y1="8" x2="8.5" y2="16.5"/>
                 </svg>
               </div>
-              <h3 class="text-sm font-bold" data-i18n="reportTable">Tabel Laporan</h3>
+              <h3 class="text-sm font-bold truncate" data-i18n="reportTable">Tabel Laporan</h3>
+            </div>
+            <div class="ml-auto flex items-center gap-1.5 shrink-0">
               <button
                 id="btn-toggle-report-filters"
                 type="button"
                 data-action="toggle-report-filters"
-                class="text-xs font-medium px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] transition-colors cursor-pointer"
+                class="text-xs font-medium px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] transition-colors cursor-pointer"
                 data-i18n="filter"
               >
                 Filter
               </button>
-            </div>
-            <div class="flex items-center gap-2">
               <button
                 id="btn-copy-excel"
                 type="button"
                 data-action="copy-report-excel"
-                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:brightness-110 transition-all cursor-pointer"
+                class="px-3 py-2 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:brightness-110 transition-all cursor-pointer"
                 data-i18n="copyExcel"
               >
                 Copy ke Excel
@@ -1989,9 +1967,8 @@
       let expandedChartKeys = new Set();
       let lastChartTotal = 0;
       let lastManualGrandTotal = 0;
-      let manualResetPending = false;
-      let manualResetTimer = null;
       let pendingDeleteRecapId = null;
+      let editingRecapId = null;
 
       let formSelectedActor = '';
       let formSelectedCC = '';
@@ -2181,6 +2158,7 @@
           deleteRecapConfirmDesc: 'Data rekap yang dihapus tidak dapat dikembalikan.',
           toastRecapSaved: 'Rekap tersimpan',
           toastRecapLoaded: 'Rekap dimuat',
+          toastRecapRenamed: 'Nama rekap diperbarui',
           toastRecapDeleted: 'Rekap dihapus'
         },
         en: {
@@ -2319,6 +2297,7 @@
           deleteRecapConfirmDesc: 'Deleted recap data cannot be undone.',
           toastRecapSaved: 'Recap saved',
           toastRecapLoaded: 'Recap loaded',
+          toastRecapRenamed: 'Recap renamed',
           toastRecapDeleted: 'Recap deleted'
         }
       };
@@ -3259,7 +3238,7 @@
               />
               <div class="flex flex-wrap items-center justify-between gap-3">
                 ${renderColorPicker('actor-color', editing ? editing.color : COLOR_PALETTE[store.actors.length % COLOR_PALETTE.length].token)}
-                <div class="flex items-center gap-2">
+                <div class="ml-auto flex items-center gap-2">
                   ${editing ? `<button type="button" data-action="cancel-settings-edit" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] cursor-pointer">${esc(t('cancel'))}</button>` : ''}
                   <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
                     ${editing ? esc(t('save')) : esc(t('addBtn'))}
@@ -3300,7 +3279,7 @@
               />
               <div class="flex flex-wrap items-center justify-between gap-3">
                 ${renderColorPicker('cc-color', editing ? editing.color : COLOR_PALETTE[store.ccs.length % COLOR_PALETTE.length].token)}
-                <div class="flex items-center gap-2">
+                <div class="ml-auto flex items-center gap-2">
                   ${editing ? `<button type="button" data-action="cancel-settings-edit" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] cursor-pointer">${esc(t('cancel'))}</button>` : ''}
                   <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
                     ${editing ? esc(t('save')) : esc(t('addBtn'))}
@@ -3339,7 +3318,7 @@
               />
               <div class="flex flex-wrap items-center justify-between gap-3">
                 ${renderColorPicker('cat-color', editing ? editing.color : COLOR_PALETTE[store.categories.length % COLOR_PALETTE.length].token)}
-                <div class="flex items-center gap-2">
+                <div class="ml-auto flex items-center gap-2">
                   ${editing ? `<button type="button" data-action="cancel-settings-edit" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] cursor-pointer">${esc(t('cancel'))}</button>` : ''}
                   <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
                     ${editing ? esc(t('save')) : esc(t('addBtn'))}
@@ -3805,11 +3784,6 @@
         if (!container) return;
         const ms = ensureManualSummary();
 
-        const resetBtn = document.getElementById('btn-reset-manual-summary');
-        if (resetBtn && !manualResetPending) {
-          resetBtn.textContent = t('resetSummary');
-        }
-
         if (store.actors.length === 0 || store.ccs.length === 0) {
           container.innerHTML = `
             <p class="text-xs text-[var(--muted-foreground)] text-center py-4">
@@ -3943,72 +3917,7 @@
         updateManualSummaryTotals();
       }
 
-      async function copyManualSummaryTable() {
-        const ms = ensureManualSummary();
-        if (store.actors.length === 0 || store.ccs.length === 0) {
-          showToast(t('toastNoDataCopy'));
-          return;
-        }
-        const hasExtras = ms.extras.some(ex => store.actors.some(a => a.id === ex.actorId));
-        const headers = [t('colActor'), ...store.ccs.map(c => c.name)];
-        if (hasExtras) headers.push(t('otherCategory'));
-        headers.push('Total');
-
-        const tsvLines = [headers.map(cleanCell).join('\t')];
-        const htmlRows = [];
-        const ccTotals = store.ccs.map(() => 0);
-        let extraGrandTotal = 0;
-        let grandTotal = 0;
-
-        for (const actor of store.actors) {
-          const rowVals = [actor.name];
-          let actorSum = 0;
-          store.ccs.forEach((cc, idx) => {
-            const v = ms.values[`${actor.id}::${cc.id}`];
-            const n = (typeof v === 'number' && Number.isFinite(v)) ? Math.round(v) : 0;
-            ccTotals[idx] += n;
-            actorSum += n;
-            rowVals.push(String(n));
-          });
-          if (hasExtras) {
-            const exSum = ms.extras
-              .filter(ex => ex.actorId === actor.id)
-              .reduce((s, ex) => s + ((typeof ex.amount === 'number' && Number.isFinite(ex.amount)) ? Math.round(ex.amount) : 0), 0);
-            extraGrandTotal += exSum;
-            actorSum += exSum;
-            rowVals.push(String(exSum));
-          }
-          grandTotal += actorSum;
-          rowVals.push(String(actorSum));
-          tsvLines.push(rowVals.map(cleanCell).join('\t'));
-          htmlRows.push(`<tr>${rowVals.map((c, i) => `<td>${i === 0 ? esc(c) : c}</td>`).join('')}</tr>`);
-        }
-
-        const totalRow = ['TOTAL', ...ccTotals.map(String)];
-        if (hasExtras) totalRow.push(String(extraGrandTotal));
-        totalRow.push(String(grandTotal));
-        tsvLines.push(totalRow.join('\t'));
-
-        const tsv = tsvLines.join('\n');
-        const htmlTable = `<table><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${htmlRows.join('')}<tr>${totalRow.map(c => `<td><b>${esc(c)}</b></td>`).join('')}</tr></tbody></table>`;
-
-        let copied = false;
-        try {
-          if (navigator.clipboard && window.ClipboardItem) {
-            await navigator.clipboard.write([new ClipboardItem({
-              'text/plain': new Blob([tsv], { type: 'text/plain' }),
-              'text/html': new Blob([htmlTable], { type: 'text/html' })
-            })]);
-            copied = true;
-          }
-        } catch (_) {}
-        if (!copied) {
-          copied = await copyPlainText(tsv);
-        }
-        showToast(copied ? t('toastSummaryCopied') : t('toastCopyTableBelow'));
-      }
-
-      // SAVE & LOAD REPORT RECAPS (Expense Chart + Summary Expense)
+      // SAVE & LOAD REPORT RECAPS (Summary Expense)
       function ensureSavedRecaps() {
         if (!Array.isArray(store.savedRecaps)) {
           store.savedRecaps = [];
@@ -4104,6 +4013,20 @@
         showToast(`${t('toastRecapSaved')}: ${entry.name}`);
       }
 
+      function renameSavedRecap(recapId, newName) {
+        const recaps = ensureSavedRecaps();
+        const rec = recaps.find(r => r.id === recapId);
+        if (!rec) return;
+        const trimmed = String(newName || '').trim().slice(0, 60);
+        if (!trimmed) return;
+
+        rec.name = trimmed;
+        saveData(store);
+        editingRecapId = null;
+        renderSavedRecaps();
+        showToast(t('toastRecapRenamed'));
+      }
+
       function renderSavedRecaps() {
         const recaps = ensureSavedRecaps();
         const badge = document.getElementById('saved-recaps-count-badge');
@@ -4127,6 +4050,43 @@
             ? (from === to ? formatRangeDate(from) : `${formatRangeDate(from)} – ${formatRangeDate(to)}`)
             : '';
           const sumTotal = Math.round(Number(rec.manualGrandTotal) || 0);
+          const isEditing = editingRecapId === rec.id;
+
+          if (isEditing) {
+            return `
+              <div class="rounded-xl border border-[var(--primary)] bg-[var(--background)] p-3 space-y-2.5">
+                <form id="rename-recap-form" data-recap-id="${esc(rec.id)}" class="space-y-2">
+                  <div class="space-y-1">
+                    <label for="rename-recap-input" class="block text-[11px] font-semibold text-[var(--muted-foreground)]">${esc(t('recapNameLabel'))}</label>
+                    <input
+                      id="rename-recap-input"
+                      type="text"
+                      maxlength="60"
+                      required
+                      value="${esc(rec.name)}"
+                      placeholder="${esc(t('recapNamePlaceholder'))}"
+                      class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                    />
+                  </div>
+                  <div class="flex items-center justify-end gap-1.5">
+                    <button
+                      type="button"
+                      data-action="cancel-rename-recap"
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] cursor-pointer"
+                    >
+                      ${esc(t('cancel'))}
+                    </button>
+                    <button
+                      type="submit"
+                      class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:brightness-110 cursor-pointer"
+                    >
+                      ${esc(t('save'))}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            `;
+          }
 
           return `
             <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
@@ -4135,7 +4095,21 @@
                   <div class="text-xs sm:text-sm font-bold break-words leading-snug">${esc(rec.name)}</div>
                   ${rangeText ? `<div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 tabular-nums">${esc(rangeText)}</div>` : ''}
                 </div>
-                <span class="text-[10px] font-medium text-[var(--muted-foreground)] shrink-0 tabular-nums">${esc(formatSavedAtShort(rec.savedAt))}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-[10px] font-medium text-[var(--muted-foreground)] tabular-nums">${esc(formatSavedAtShort(rec.savedAt))}</span>
+                  <button
+                    type="button"
+                    data-action="edit-saved-recap"
+                    data-recap-id="${esc(rec.id)}"
+                    class="w-7 h-7 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    aria-label="${esc(t('edit'))} ${esc(rec.name)}"
+                    title="${esc(t('edit'))}"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M13.5 3.5a2.12 2.12 0 0 1 3 3L7 16l-4 1 1-4 9.5-9.5Z"/>
+                    </svg>
+                  </button>
+                </div>
               </div>
 
               <div class="rounded-lg bg-[var(--content)] px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
@@ -4171,10 +4145,12 @@
         const rec = recaps.find(r => r.id === recapId);
         if (!rec) return;
 
+        editingRecapId = null;
         store.manualSummary = cloneManualSummary(rec.manualSummary);
         saveData(store);
         closeSaveRecapForm();
         renderManualSummary();
+        renderSavedRecaps();
         showToast(`${t('toastRecapLoaded')}: ${rec.name}`);
 
         const summaryCard = document.getElementById('report-manual-summary-card');
@@ -4215,6 +4191,9 @@
         if (!pendingDeleteRecapId) {
           closeDeleteRecapModal();
           return;
+        }
+        if (editingRecapId === pendingDeleteRecapId) {
+          editingRecapId = null;
         }
         const recaps = ensureSavedRecaps();
         store.savedRecaps = recaps.filter(r => r.id !== pendingDeleteRecapId);
@@ -4611,29 +4590,6 @@
             });
             break;
           }
-          case 'copy-manual-summary':
-            copyManualSummaryTable();
-            break;
-          case 'reset-manual-summary': {
-            if (!manualResetPending) {
-              manualResetPending = true;
-              trigger.textContent = t('confirmReset');
-              clearTimeout(manualResetTimer);
-              manualResetTimer = setTimeout(() => {
-                manualResetPending = false;
-                const btn = document.getElementById('btn-reset-manual-summary');
-                if (btn) btn.textContent = t('resetSummary');
-              }, 3000);
-            } else {
-              manualResetPending = false;
-              clearTimeout(manualResetTimer);
-              store.manualSummary = { values: {}, extras: [] };
-              saveData(store);
-              renderManualSummary();
-              showToast(t('toastSummaryReset'));
-            }
-            break;
-          }
           case 'toggle-manual-sign': {
             const ms = ensureManualSummary();
             const mType = trigger.dataset.manualType;
@@ -4713,11 +4669,28 @@
             if (panel) {
               panel.classList.toggle('hidden');
               if (!panel.classList.contains('hidden')) {
+                editingRecapId = null;
                 renderSavedRecaps();
               }
             }
             break;
           }
+          case 'edit-saved-recap': {
+            if (trigger.dataset.recapId) {
+              editingRecapId = trigger.dataset.recapId;
+              renderSavedRecaps();
+              const input = document.getElementById('rename-recap-input');
+              if (input) {
+                input.focus();
+                input.select();
+              }
+            }
+            break;
+          }
+          case 'cancel-rename-recap':
+            editingRecapId = null;
+            renderSavedRecaps();
+            break;
           case 'load-saved-recap':
             if (trigger.dataset.recapId) {
               loadSavedRecap(trigger.dataset.recapId);
@@ -4883,6 +4856,13 @@
           e.preventDefault();
           const nameInput = document.getElementById('save-recap-name');
           saveCurrentRecap(nameInput ? nameInput.value : '');
+          return;
+        }
+
+        if (form.id === 'rename-recap-form') {
+          e.preventDefault();
+          const nameInput = document.getElementById('rename-recap-input');
+          renameSavedRecap(form.dataset.recapId, nameInput ? nameInput.value : '');
           return;
         }
 
