@@ -979,12 +979,12 @@
 
         <hr class="report-section-divider" aria-hidden="true" />
 
-        <!-- Save & Load Rekap (Expense Chart + Summary Expense) -->
+        <!-- Save & Load Rekap Summary Expense -->
         <div id="report-saved-recaps-card" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <h3 class="text-sm font-bold" data-i18n="savedRecapsTitle">Save &amp; Load Rekap</h3>
-              <p class="text-[11px] text-[var(--muted-foreground)]" data-i18n="savedRecapsHint">Simpan hasil Expense Chart &amp; Summary Expense sesuai range tanggal</p>
+              <p class="text-[11px] text-[var(--muted-foreground)]" data-i18n="savedRecapsHint">Simpan &amp; muat seluruh hasil hitungan Summary Expense</p>
             </div>
             <span id="saved-recaps-count-badge" class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[11px] font-bold tabular-nums shrink-0">0</span>
           </div>
@@ -2124,7 +2124,7 @@
           toastSummaryReset: 'Input Summary Expense direset',
           summaryNeedSetup: 'Tambahkan Aktor & CC di Settings terlebih dahulu',
           savedRecapsTitle: 'Save & Load Rekap',
-          savedRecapsHint: 'Simpan hasil Expense Chart & Summary Expense sesuai range tanggal',
+          savedRecapsHint: 'Simpan & muat seluruh hasil hitungan Summary Expense',
           saveRecapBtn: 'Save Rekap',
           loadRecapBtn: 'Load Rekap',
           recapNameLabel: 'Nama Rekap',
@@ -2261,7 +2261,7 @@
           toastSummaryReset: 'Summary Expense cleared',
           summaryNeedSetup: 'Add Actors & Credit Cards in Settings first',
           savedRecapsTitle: 'Save & Load Recap',
-          savedRecapsHint: 'Save Expense Chart & Summary Expense snapshots by date range',
+          savedRecapsHint: 'Save & load your Summary Expense calculations',
           saveRecapBtn: 'Save Recap',
           loadRecapBtn: 'Load Recap',
           recapNameLabel: 'Recap Name',
@@ -4018,7 +4018,7 @@
 
         input.value = `${t('recapDefaultPrefix')} ${rangeText}`;
         if (preview) {
-          preview.textContent = `${rangeText} · Chart: ${formatRupiah(lastChartTotal)} · Summary: ${formatRupiah(lastManualGrandTotal)}`;
+          preview.textContent = `${rangeText} · ${t('totalSummaryExpense')}: ${formatRupiah(lastManualGrandTotal)}`;
         }
         form.classList.remove('hidden');
         input.focus();
@@ -4042,16 +4042,8 @@
           id: uid('rec'),
           name,
           savedAt: Date.now(),
-          reportStartDate,
-          reportEndDate,
-          chartStartDate: from,
-          chartEndDate: to,
-          chartDateCustom: true,
-          chartFilterActor,
-          chartFilterCC,
-          chartFilterCategory,
-          reportChartGroup,
-          chartTotal: Math.round(lastChartTotal || 0),
+          dateFrom: from,
+          dateTo: to,
           manualSummary: cloneManualSummary(ensureManualSummary()),
           manualGrandTotal: Math.round(lastManualGrandTotal || 0)
         };
@@ -4083,27 +4075,26 @@
         }
 
         listEl.innerHTML = recaps.map(rec => {
-          const from = rec.chartStartDate || rec.reportStartDate || toDateKey(new Date());
-          const to = rec.chartEndDate || from;
-          const rangeText = from === to
-            ? formatRangeDate(from)
-            : `${formatRangeDate(from)} – ${formatRangeDate(to)}`;
+          const from = rec.dateFrom || rec.chartStartDate || rec.reportStartDate || '';
+          const to = rec.dateTo || rec.chartEndDate || from;
+          const rangeText = from
+            ? (from === to ? formatRangeDate(from) : `${formatRangeDate(from)} – ${formatRangeDate(to)}`)
+            : '';
           const sumTotal = Math.round(Number(rec.manualGrandTotal) || 0);
-          const chTotal = Math.round(Number(rec.chartTotal) || 0);
 
           return `
             <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="text-xs sm:text-sm font-bold break-words leading-snug">${esc(rec.name)}</div>
-                  <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 tabular-nums">${esc(rangeText)}</div>
+                  ${rangeText ? `<div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 tabular-nums">${esc(rangeText)}</div>` : ''}
                 </div>
                 <span class="text-[10px] font-medium text-[var(--muted-foreground)] shrink-0 tabular-nums">${esc(formatSavedAtShort(rec.savedAt))}</span>
               </div>
 
-              <div class="rounded-lg bg-[var(--content)] px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
-                <span class="text-[var(--muted-foreground)] tabular-nums">Chart: <strong class="text-[var(--foreground)]">${formatRupiah(chTotal)}</strong></span>
-                <span class="text-[var(--muted-foreground)] tabular-nums text-right">Summary: <strong class="${sumTotal < 0 ? 'text-[var(--error)]' : 'text-[var(--foreground)]'}">${formatRupiah(sumTotal)}</strong></span>
+              <div class="rounded-lg bg-[var(--content)] px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
+                <span class="text-[var(--muted-foreground)] font-medium truncate">${esc(t('totalSummaryExpense'))}</span>
+                <span class="font-extrabold tabular-nums shrink-0 text-right ${sumTotal < 0 ? 'text-[var(--error)]' : 'text-[var(--foreground)]'}">${formatRupiah(sumTotal)}</span>
               </div>
 
               <div class="grid grid-cols-2 gap-2 pt-0.5">
@@ -4134,30 +4125,15 @@
         const rec = recaps.find(r => r.id === recapId);
         if (!rec) return;
 
-        if (rec.chartStartDate) chartStartDate = rec.chartStartDate;
-        if (rec.chartEndDate) chartEndDate = rec.chartEndDate;
-        chartDateCustom = true;
-
-        if (rec.reportStartDate) reportStartDate = rec.reportStartDate;
-        else if (rec.chartStartDate) reportStartDate = rec.chartStartDate;
-        if (rec.reportEndDate) reportEndDate = rec.reportEndDate;
-        else if (rec.chartEndDate) reportEndDate = rec.chartEndDate;
-
-        chartFilterActor = (rec.chartFilterActor && store.actors.some(a => a.id === rec.chartFilterActor)) ? rec.chartFilterActor : '';
-        chartFilterCC = (rec.chartFilterCC && store.ccs.some(c => c.id === rec.chartFilterCC)) ? rec.chartFilterCC : '';
-        chartFilterCategory = (rec.chartFilterCategory && store.categories.some(k => k.id === rec.chartFilterCategory)) ? rec.chartFilterCategory : '';
-        reportChartGroup = ['category', 'cc', 'actor'].includes(rec.reportChartGroup) ? rec.reportChartGroup : 'category';
-
         store.manualSummary = cloneManualSummary(rec.manualSummary);
-        expandedChartKeys.clear();
         saveData(store);
         closeSaveRecapForm();
-        renderReport();
+        renderManualSummary();
         showToast(`${t('toastRecapLoaded')}: ${rec.name}`);
 
-        const chartCard = document.getElementById('report-chart-card');
-        if (chartCard && typeof chartCard.scrollIntoView === 'function') {
-          chartCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const summaryCard = document.getElementById('report-manual-summary-card');
+        if (summaryCard && typeof summaryCard.scrollIntoView === 'function') {
+          summaryCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       }
 
@@ -4168,8 +4144,8 @@
         if (!rec || !modal) return;
 
         pendingDeleteRecapId = recapId;
-        const from = rec.chartStartDate || rec.reportStartDate || '';
-        const to = rec.chartEndDate || from;
+        const from = rec.dateFrom || rec.chartStartDate || rec.reportStartDate || '';
+        const to = rec.dateTo || rec.chartEndDate || from;
         const rangeText = from ? (from === to ? formatRangeDate(from) : `${formatRangeDate(from)} – ${formatRangeDate(to)}`) : '';
 
         const nameEl = document.getElementById('delete-recap-name');
@@ -5200,16 +5176,8 @@
                   id: String(r.id),
                   name: String(r.name).slice(0, 60),
                   savedAt: Number(r.savedAt) || Date.now(),
-                  reportStartDate: String(r.reportStartDate || r.chartStartDate || ''),
-                  reportEndDate: String(r.reportEndDate || r.chartEndDate || ''),
-                  chartStartDate: String(r.chartStartDate || r.reportStartDate || ''),
-                  chartEndDate: String(r.chartEndDate || r.reportEndDate || ''),
-                  chartDateCustom: true,
-                  chartFilterActor: String(r.chartFilterActor || ''),
-                  chartFilterCC: String(r.chartFilterCC || ''),
-                  chartFilterCategory: String(r.chartFilterCategory || ''),
-                  reportChartGroup: ['category', 'cc', 'actor'].includes(r.reportChartGroup) ? r.reportChartGroup : 'category',
-                  chartTotal: Math.round(Number(r.chartTotal) || 0),
+                  dateFrom: String(r.dateFrom || r.chartStartDate || r.reportStartDate || ''),
+                  dateTo: String(r.dateTo || r.chartEndDate || r.reportEndDate || ''),
                   manualSummary: cloneManualSummary(r.manualSummary),
                   manualGrandTotal: Math.round(Number(r.manualGrandTotal) || 0)
                 }))
