@@ -1,6 +1,6 @@
 {
-  "name": "Betami CC Cashflow",
-  "short_name": "Betami CC",
+  "name": "Betami Cashflow",
+  "short_name": "Betami Cashflow",
   "description": "Catatan pengeluaran kartu kredit harian",
   "start_url": "./",
   "scope": "./",
