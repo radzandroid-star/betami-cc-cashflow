@@ -260,53 +260,133 @@
       transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .weekly-bar-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.25rem;
-      min-width: 0;
+    .weekly-chart-stage {
+      position: relative;
+      height: 6rem;
+      border-bottom: 1.5px solid var(--border);
     }
 
-    .weekly-bar-track {
-      width: 100%;
-      height: 5.5rem;
+    .weekly-chart-gridline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed var(--card-border);
+      pointer-events: none;
+    }
+
+    .weekly-bar-slot {
+      height: 100%;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 0 2px;
-      border-bottom: 1.5px solid var(--border);
+      padding: 0 3px;
     }
 
     .weekly-bar-fill {
       width: 100%;
-      max-width: 1.85rem;
+      max-width: 1.75rem;
       border-radius: 6px 6px 2px 2px;
       background: var(--secondary);
       transition: height 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;
     }
 
-    @supports (background: color-mix(in srgb, red 50%, transparent)) {
-      .weekly-bar-fill {
-        background: color-mix(in srgb, var(--primary) 34%, var(--content));
-      }
-
-      body.theme-dark .weekly-bar-fill {
-        background: color-mix(in srgb, var(--link) 38%, var(--content));
-      }
-
-      .weekly-bar-col.is-selected .weekly-bar-fill:not(.is-today):not(.is-empty) {
-        background: color-mix(in srgb, var(--primary) 64%, var(--content));
-      }
-    }
-
-    .weekly-bar-fill.is-today {
+    .weekly-bar-fill.is-active-day {
       background: var(--primary);
+      opacity: 0.72;
     }
 
     .weekly-bar-fill.is-empty {
       background: var(--border);
-      opacity: 0.6;
+      opacity: 0.55;
+    }
+
+    .weekly-line-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .weekly-line-area {
+      fill: var(--primary);
+      fill-opacity: 0.09;
+    }
+
+    .weekly-line-stroke {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .weekly-line-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      transform: translate(-50%, 50%);
+      pointer-events: none;
+      z-index: 3;
+      transition: bottom 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .weekly-line-dot.is-active-day {
+      width: 10px;
+      height: 10px;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .weekly-line-dot.is-empty {
+      width: 6px;
+      height: 6px;
+      opacity: 0.7;
+    }
+
+    body.theme-dark .weekly-line-area {
+      fill: var(--link);
+      fill-opacity: 0.14;
+    }
+
+    body.theme-dark .weekly-line-stroke {
+      stroke: var(--link);
+    }
+
+    body.theme-dark .weekly-line-dot {
+      border-color: var(--link);
+    }
+
+    body.theme-dark .weekly-line-dot.is-active-day {
+      background: var(--link);
+      box-shadow: 0 0 0 2px var(--link);
+    }
+
+    @supports (background: color-mix(in srgb, red 50%, transparent)) {
+      .weekly-bar-fill {
+        background: color-mix(in srgb, var(--primary) 24%, var(--content));
+      }
+
+      .weekly-bar-fill.is-active-day {
+        background: color-mix(in srgb, var(--primary) 54%, var(--content));
+        opacity: 1;
+      }
+
+      body.theme-dark .weekly-bar-fill {
+        background: color-mix(in srgb, var(--link) 26%, var(--content));
+      }
+
+      body.theme-dark .weekly-bar-fill.is-active-day {
+        background: color-mix(in srgb, var(--link) 56%, var(--content));
+        opacity: 1;
+      }
     }
 
     .app-header {
@@ -970,18 +1050,19 @@
           </button>
         </div>
 
-        <!-- 7-Day Daily Expense Chart (Today at rightmost) -->
+        <!-- 7-Day Daily Expense Bar + Line Chart (Selected date at rightmost) -->
         <div id="dashboard-weekly-chart-card" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="app-icon-tile w-8 h-8 flex items-center justify-center shrink-0" style="--icon-tint:var(--chart-1)">
                 <svg class="duo-icon w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
-                  <rect class="ico-fill" x="3.5" y="12.5" width="4" height="8"/>
-                  <rect class="ico-fill" x="10" y="8" width="4" height="12.5"/>
-                  <rect class="ico-fill" x="16.5" y="3.5" width="4" height="17"/>
-                  <rect x="3.5" y="12.5" width="4" height="8"/>
-                  <rect x="10" y="8" width="4" height="12.5"/>
-                  <rect x="16.5" y="3.5" width="4" height="17"/>
+                  <rect class="ico-fill" x="3.5" y="13" width="4" height="7.5"/>
+                  <rect class="ico-fill" x="10" y="9.5" width="4" height="11"/>
+                  <rect class="ico-fill" x="16.5" y="6" width="4" height="14.5"/>
+                  <rect x="3.5" y="13" width="4" height="7.5"/>
+                  <rect x="10" y="9.5" width="4" height="11"/>
+                  <rect x="16.5" y="6" width="4" height="14.5"/>
+                  <polyline points="4 9 11 5.5 19.5 3.5"/>
                 </svg>
               </div>
               <h3 class="text-xs sm:text-sm font-bold truncate" data-i18n="weeklyChartTitle">Pengeluaran 7 Hari Terakhir</h3>
@@ -989,7 +1070,7 @@
             <span id="dashboard-weekly-total" class="text-xs font-extrabold tabular-nums text-[var(--muted-foreground)] shrink-0">Rp 0</span>
           </div>
 
-          <div id="dashboard-weekly-bars" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+          <div id="dashboard-weekly-bars" class="space-y-1.5"></div>
         </div>
 
         <!-- Filter Panel (collapsible, shared across days) -->
@@ -3115,7 +3196,7 @@
         const totalEl = document.getElementById('dashboard-weekly-total');
         if (!barsEl) return;
 
-        const todayKey = toDateKey(new Date());
+        const anchorDate = selectedDate || toDateKey(new Date());
         const isEn = normalizeLang(store.lang) === 'en';
         const dayNamesShort = isEn
           ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -3124,13 +3205,13 @@
         const dayMap = new Map();
         const days = [];
         for (let offset = -6; offset <= 0; offset++) {
-          const key = shiftDateKey(todayKey, offset);
+          const key = shiftDateKey(anchorDate, offset);
           const d = parseDateKey(key);
           const entry = {
             key,
             dayName: dayNamesShort[d.getDay()],
             dayNum: d.getDate(),
-            isToday: offset === 0,
+            isAnchor: offset === 0,
             total: 0
           };
           days.push(entry);
@@ -3150,39 +3231,106 @@
           totalEl.textContent = formatRupiah(weekTotal);
         }
 
-        barsEl.innerHTML = days.map(d => {
-          const isSelected = d.key === selectedDate;
+        const points = days.map((d, idx) => {
           const hasExpense = d.total > 0;
-          const pct = hasExpense && maxVal > 0 ? Math.max(14, Math.round((d.total / maxVal) * 100)) : 0;
-          const barStyle = hasExpense ? `height:${pct}%` : 'height:3px';
-          const compactLabel = formatCompactChartAmount(d.total);
+          const pct = hasExpense && maxVal > 0 ? Math.max(12, Math.round((d.total / maxVal) * 84)) : 0;
+          const yPctFromBottom = hasExpense ? pct : 3;
+          const xSvg = idx * 100 + 50;
+          const ySvg = 100 - yPctFromBottom;
+          const xCssPct = ((idx + 0.5) / 7) * 100;
+          return {
+            ...d,
+            hasExpense,
+            barPct: pct,
+            yPctFromBottom,
+            xSvg,
+            ySvg,
+            xCssPct,
+            compactLabel: formatCompactChartAmount(d.total)
+          };
+        });
 
-          return `
-            <button
-              type="button"
-              data-action="select-chart-day"
-              data-date="${esc(d.key)}"
-              class="weekly-bar-col ${isSelected ? 'is-selected' : ''} cursor-pointer group focus:outline-none"
-              title="${esc(formatFullDate(d.key))}: ${esc(formatRupiah(d.total))}"
-              aria-label="${esc(formatFullDate(d.key))} ${esc(formatRupiah(d.total))}"
-            >
-              <span class="text-[10px] sm:text-[11px] font-extrabold tabular-nums leading-none tracking-tight whitespace-nowrap ${d.isToday ? 'text-[var(--primary)]' : (hasExpense ? 'text-[var(--foreground)]' : 'text-[var(--muted-foreground)] opacity-70')}">
-                ${esc(compactLabel)}
-              </span>
-              <div class="weekly-bar-track">
-                <div class="weekly-bar-fill ${d.isToday ? 'is-today' : ''} ${!hasExpense ? 'is-empty' : ''}" style="${barStyle}"></div>
-              </div>
-              <div class="flex flex-col items-center leading-tight pt-0.5">
-                <span class="text-[10px] font-bold ${d.isToday ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">
-                  ${esc(d.dayName)}
-                </span>
-                <span class="text-[10px] font-extrabold tabular-nums mt-0.5 px-1.5 py-0.5 rounded-full ${d.isToday ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : (isSelected ? 'bg-[var(--secondary)] text-[var(--foreground)]' : 'text-[var(--muted-foreground)]')}">
-                  ${d.dayNum}
+        const polylinePoints = points.map(p => `${p.xSvg},${p.ySvg}`).join(' ');
+        const areaPath = `M ${points[0].xSvg},100 L ${points.map(p => `${p.xSvg},${p.ySvg}`).join(' L ')} L ${points[points.length - 1].xSvg},100 Z`;
+
+        const valueRowHTML = `
+          <div class="grid grid-cols-7">
+            ${points.map(p => `
+              <div class="text-center min-w-0 px-0.5">
+                <span class="block text-[10px] sm:text-[11px] font-extrabold tabular-nums leading-none tracking-tight whitespace-nowrap ${p.isAnchor ? 'text-[var(--primary)]' : (p.hasExpense ? 'text-[var(--foreground)]' : 'text-[var(--muted-foreground)] opacity-70')}">
+                  ${esc(p.compactLabel)}
                 </span>
               </div>
-            </button>
-          `;
-        }).join('');
+            `).join('')}
+          </div>
+        `;
+
+        const stageHTML = `
+          <div class="weekly-chart-stage">
+            <div class="weekly-chart-gridline" style="top:22%"></div>
+            <div class="weekly-chart-gridline" style="top:58%"></div>
+
+            <div class="grid grid-cols-7 h-full relative z-[1]">
+              ${points.map(p => `
+                <div class="weekly-bar-slot">
+                  <div
+                    class="weekly-bar-fill ${p.isAnchor ? 'is-active-day' : ''} ${!p.hasExpense ? 'is-empty' : ''}"
+                    style="${p.hasExpense ? `height:${p.barPct}%` : 'height:3px'}"
+                  ></div>
+                </div>
+              `).join('')}
+            </div>
+
+            <svg class="weekly-line-svg" data-chart-svg="weekly" viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true">
+              <path class="weekly-line-area" d="${areaPath}"></path>
+              <polyline class="weekly-line-stroke" points="${polylinePoints}"></polyline>
+            </svg>
+
+            ${points.map(p => `
+              <span
+                class="weekly-line-dot ${p.isAnchor ? 'is-active-day' : ''} ${!p.hasExpense ? 'is-empty' : ''}"
+                style="left:${p.xCssPct.toFixed(4)}%;bottom:${p.yPctFromBottom}%"
+                aria-hidden="true"
+              ></span>
+            `).join('')}
+
+            <div class="grid grid-cols-7 absolute inset-0 z-[4]">
+              ${points.map(p => `
+                <button
+                  type="button"
+                  data-action="select-chart-day"
+                  data-date="${esc(p.key)}"
+                  class="w-full h-full cursor-pointer focus:outline-none"
+                  title="${esc(formatFullDate(p.key))}: ${esc(formatRupiah(p.total))}"
+                  aria-label="${esc(formatFullDate(p.key))} ${esc(formatRupiah(p.total))}"
+                ></button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        const axisRowHTML = `
+          <div class="grid grid-cols-7 pt-0.5">
+            ${points.map(p => `
+              <button
+                type="button"
+                data-action="select-chart-day"
+                data-date="${esc(p.key)}"
+                class="flex flex-col items-center leading-tight cursor-pointer focus:outline-none min-w-0"
+                title="${esc(formatFullDate(p.key))}: ${esc(formatRupiah(p.total))}"
+              >
+                <span class="text-[10px] font-bold ${p.isAnchor ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">
+                  ${esc(p.dayName)}
+                </span>
+                <span class="text-[10px] font-extrabold tabular-nums mt-0.5 px-1.5 py-0.5 rounded-full ${p.isAnchor ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">
+                  ${p.dayNum}
+                </span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        barsEl.innerHTML = valueRowHTML + stageHTML + axisRowHTML;
       }
 
       function renderDashboard() {
@@ -5215,10 +5363,8 @@
             changeDate(Number(trigger.dataset.offset || 0));
             break;
           case 'select-chart-day': {
-            const targetDate = trigger.dataset.date;
-            if (targetDate && targetDate !== selectedDate) {
-              selectedDate = targetDate;
-              renderDashboard();
+            if (trigger.dataset.date) {
+              navigateToDate(trigger.dataset.date);
             }
             break;
           }
