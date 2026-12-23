@@ -373,49 +373,50 @@
       <!-- DASHBOARD VIEW -->
       <section id="view-dashboard" class="space-y-4">
         <!-- Date Bar -->
-        <div id="date-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-3 py-3 flex items-center justify-between gap-2">
+        <div id="date-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-2 grid grid-cols-3 gap-2">
           <button
             id="btn-prev-day"
             type="button"
             data-action="change-date"
             data-offset="-1"
-            class="w-11 h-11 rounded-xl bg-[var(--content)] hover:bg-[var(--secondary)] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0"
-            aria-label="Tanggal sebelumnya"
+            class="py-2.5 px-2 rounded-xl bg-[var(--content)] hover:bg-[var(--secondary)] active:scale-95 flex items-center justify-center gap-1 text-xs font-bold transition-all cursor-pointer"
+            aria-label="Kemarin"
           >
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
+            <span>Kemarin</span>
           </button>
 
-          <div class="flex-1 text-center min-w-0">
-            <div class="flex items-center justify-center gap-1.5">
-              <h2 id="date-display-label" class="text-base sm:text-lg font-extrabold tracking-tight truncate"></h2>
-              <label class="relative inline-flex items-center cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)] p-1 shrink-0" title="Pilih tanggal">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-                <input
-                  id="date-picker-input"
-                  type="date"
-                  class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                  aria-label="Pilih tanggal"
-                />
-              </label>
-            </div>
-          </div>
+          <label
+            class="relative py-2.5 px-2 rounded-xl bg-[var(--content)] hover:bg-[var(--secondary)] active:scale-95 flex items-center justify-center gap-1.5 text-xs font-bold text-[var(--primary)] transition-all cursor-pointer"
+            title="Pilih tanggal di kalender"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>Kalender</span>
+            <input
+              id="date-picker-input"
+              type="date"
+              class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+              aria-label="Pilih tanggal"
+            />
+          </label>
 
           <button
             id="btn-next-day"
             type="button"
             data-action="change-date"
             data-offset="1"
-            class="w-11 h-11 rounded-xl bg-[var(--content)] hover:bg-[var(--secondary)] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0"
-            aria-label="Tanggal berikutnya"
+            class="py-2.5 px-2 rounded-xl bg-[var(--content)] hover:bg-[var(--secondary)] active:scale-95 flex items-center justify-center gap-1 text-xs font-bold transition-all cursor-pointer"
+            aria-label="Besok"
           >
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <span>Besok</span>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
           </button>
@@ -1341,13 +1342,8 @@
       }
 
       function updateDateHeader(dateKey) {
-        const todayKey = toDateKey(new Date());
-        const label = document.getElementById('date-display-label');
-        label.textContent = formatFullDate(dateKey);
-        label.className = dateKey === todayKey
-          ? 'text-base sm:text-lg font-extrabold tracking-tight truncate text-[var(--primary)]'
-          : 'text-base sm:text-lg font-extrabold tracking-tight truncate text-[var(--foreground)]';
-        document.getElementById('date-picker-input').value = dateKey;
+        const picker = document.getElementById('date-picker-input');
+        if (picker) picker.value = dateKey;
       }
 
       function triggerDayGlide(direction) {
