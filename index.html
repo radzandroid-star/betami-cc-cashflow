@@ -260,6 +260,55 @@
       transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    .weekly-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      min-width: 0;
+    }
+
+    .weekly-bar-track {
+      width: 100%;
+      height: 5.5rem;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 2px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .weekly-bar-fill {
+      width: 100%;
+      max-width: 1.85rem;
+      border-radius: 6px 6px 2px 2px;
+      background: var(--secondary);
+      transition: height 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;
+    }
+
+    @supports (background: color-mix(in srgb, red 50%, transparent)) {
+      .weekly-bar-fill {
+        background: color-mix(in srgb, var(--primary) 34%, var(--content));
+      }
+
+      body.theme-dark .weekly-bar-fill {
+        background: color-mix(in srgb, var(--link) 38%, var(--content));
+      }
+
+      .weekly-bar-col.is-selected .weekly-bar-fill:not(.is-today):not(.is-empty) {
+        background: color-mix(in srgb, var(--primary) 64%, var(--content));
+      }
+    }
+
+    .weekly-bar-fill.is-today {
+      background: var(--primary);
+    }
+
+    .weekly-bar-fill.is-empty {
+      background: var(--border);
+      opacity: 0.6;
+    }
+
     .app-header {
       background: var(--background);
       border-bottom: 1px solid var(--border);
@@ -919,6 +968,28 @@
               <polyline points="9 6 15 12 9 18"></polyline>
             </svg>
           </button>
+        </div>
+
+        <!-- 7-Day Daily Expense Chart (Today at rightmost) -->
+        <div id="dashboard-weekly-chart-card" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="app-icon-tile w-8 h-8 flex items-center justify-center shrink-0" style="--icon-tint:var(--chart-1)">
+                <svg class="duo-icon w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect class="ico-fill" x="3.5" y="12.5" width="4" height="8"/>
+                  <rect class="ico-fill" x="10" y="8" width="4" height="12.5"/>
+                  <rect class="ico-fill" x="16.5" y="3.5" width="4" height="17"/>
+                  <rect x="3.5" y="12.5" width="4" height="8"/>
+                  <rect x="10" y="8" width="4" height="12.5"/>
+                  <rect x="16.5" y="3.5" width="4" height="17"/>
+                </svg>
+              </div>
+              <h3 class="text-xs sm:text-sm font-bold truncate" data-i18n="weeklyChartTitle">Pengeluaran 7 Hari Terakhir</h3>
+            </div>
+            <span id="dashboard-weekly-total" class="text-xs font-extrabold tabular-nums text-[var(--muted-foreground)] shrink-0">Rp 0</span>
+          </div>
+
+          <div id="dashboard-weekly-bars" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
         </div>
 
         <!-- Filter Panel (collapsible, shared across days) -->
@@ -2279,6 +2350,7 @@
           yesterday: 'Kemarin',
           calendar: 'Kalender',
           tomorrow: 'Besok',
+          weeklyChartTitle: 'Pengeluaran 7 Hari Terakhir',
           totalExpenses: 'Total Pengeluaran',
           transactionsTitle: 'Transaksi',
           transactionsUnit: 'transaksi',
@@ -2422,6 +2494,7 @@
           yesterday: 'Yesterday',
           calendar: 'Calendar',
           tomorrow: 'Tomorrow',
+          weeklyChartTitle: 'Last 7 Days Expenses',
           totalExpenses: 'Total Expenses',
           transactionsTitle: 'Transactions',
           transactionsUnit: 'transactions',
@@ -3013,9 +3086,109 @@
         `;
       }
 
+      function formatCompactChartAmount(amount) {
+        const n = Math.max(0, Math.round(Number(amount) || 0));
+        if (n === 0) return '0';
+        if (n >= 1000000) {
+          if (n < 10000000) {
+            const tenths = Math.floor(n / 100000);
+            const whole = Math.floor(tenths / 10);
+            const frac = tenths % 10;
+            return frac === 0 ? `${whole}JT` : `${whole}.${frac}JT`;
+          }
+          return `${Math.floor(n / 1000000)}JT`;
+        }
+        if (n >= 1000) {
+          if (n >= 100000) {
+            return `${Math.floor(n / 1000)}K`;
+          }
+          const kTenths = Math.floor(n / 100);
+          const kWhole = Math.floor(kTenths / 10);
+          const kFrac = kTenths % 10;
+          return kFrac === 0 ? `${kWhole}K` : `${kWhole}.${kFrac}K`;
+        }
+        return String(n);
+      }
+
+      function renderDashboardWeeklyChart() {
+        const barsEl = document.getElementById('dashboard-weekly-bars');
+        const totalEl = document.getElementById('dashboard-weekly-total');
+        if (!barsEl) return;
+
+        const todayKey = toDateKey(new Date());
+        const isEn = normalizeLang(store.lang) === 'en';
+        const dayNamesShort = isEn
+          ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+          : ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+        const dayMap = new Map();
+        const days = [];
+        for (let offset = -6; offset <= 0; offset++) {
+          const key = shiftDateKey(todayKey, offset);
+          const d = parseDateKey(key);
+          const entry = {
+            key,
+            dayName: dayNamesShort[d.getDay()],
+            dayNum: d.getDate(),
+            isToday: offset === 0,
+            total: 0
+          };
+          days.push(entry);
+          dayMap.set(key, entry);
+        }
+
+        for (const exp of store.expenses) {
+          const target = dayMap.get(exp.date);
+          if (target) {
+            target.total += Number(exp.amount || 0);
+          }
+        }
+
+        const maxVal = days.reduce((m, d) => Math.max(m, d.total), 0);
+        const weekTotal = days.reduce((s, d) => s + d.total, 0);
+        if (totalEl) {
+          totalEl.textContent = formatRupiah(weekTotal);
+        }
+
+        barsEl.innerHTML = days.map(d => {
+          const isSelected = d.key === selectedDate;
+          const hasExpense = d.total > 0;
+          const pct = hasExpense && maxVal > 0 ? Math.max(14, Math.round((d.total / maxVal) * 100)) : 0;
+          const barStyle = hasExpense ? `height:${pct}%` : 'height:3px';
+          const compactLabel = formatCompactChartAmount(d.total);
+
+          return `
+            <button
+              type="button"
+              data-action="select-chart-day"
+              data-date="${esc(d.key)}"
+              class="weekly-bar-col ${isSelected ? 'is-selected' : ''} cursor-pointer group focus:outline-none"
+              title="${esc(formatFullDate(d.key))}: ${esc(formatRupiah(d.total))}"
+              aria-label="${esc(formatFullDate(d.key))} ${esc(formatRupiah(d.total))}"
+            >
+              <span class="text-[10px] sm:text-[11px] font-extrabold tabular-nums leading-none tracking-tight whitespace-nowrap ${d.isToday ? 'text-[var(--primary)]' : (hasExpense ? 'text-[var(--foreground)]' : 'text-[var(--muted-foreground)] opacity-70')}">
+                ${esc(compactLabel)}
+              </span>
+              <div class="weekly-bar-track">
+                <div class="weekly-bar-fill ${d.isToday ? 'is-today' : ''} ${!hasExpense ? 'is-empty' : ''}" style="${barStyle}"></div>
+              </div>
+              <div class="flex flex-col items-center leading-tight pt-0.5">
+                <span class="text-[10px] font-bold ${d.isToday ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">
+                  ${esc(d.dayName)}
+                </span>
+                <span class="text-[10px] font-extrabold tabular-nums mt-0.5 px-1.5 py-0.5 rounded-full ${d.isToday ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : (isSelected ? 'bg-[var(--secondary)] text-[var(--foreground)]' : 'text-[var(--muted-foreground)]')}">
+                  ${d.dayNum}
+                </span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
       function renderDashboard() {
         updateDateHeader(selectedDate);
         populateFilterSelects();
+        renderDashboardWeeklyChart();
 
         const content = document.getElementById('day-content');
         if (!content) return;
@@ -5041,6 +5214,14 @@
           case 'change-date':
             changeDate(Number(trigger.dataset.offset || 0));
             break;
+          case 'select-chart-day': {
+            const targetDate = trigger.dataset.date;
+            if (targetDate && targetDate !== selectedDate) {
+              selectedDate = targetDate;
+              renderDashboard();
+            }
+            break;
+          }
           case 'toggle-filters':
             document.getElementById('filters-panel').classList.toggle('hidden');
             break;
