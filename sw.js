@@ -1,4 +1,4 @@
-const CACHE_NAME = 'betami-cc-cashflow-v1.0.15';
+const CACHE_NAME = 'betami-cc-cashflow-v1.0.16';
 const APP_SHELL = [
   './',
   './index.html',

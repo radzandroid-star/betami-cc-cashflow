@@ -482,7 +482,7 @@
       }
     }
 
-    /* Settings & Report Icon Tiles: Default Flat Theme Color (Geometric Duotone) */
+    /* Settings & Report Icon Tiles: Flat Rounded (Theme Color) */
     .app-icon-tile,
     .preview-tile-flat-theme {
       position: relative;
@@ -501,12 +501,14 @@
 
     .app-icon-tile > svg,
     .app-icon-tile > span,
-    .preview-tile-flat-theme > svg {
+    .preview-tile-flat-theme > svg,
+    .preview-tile-flat-clean > svg {
       position: relative;
       z-index: 2;
+      transition: transform 180ms ease;
     }
 
-    /* Flat Multicolor Icon Tiles */
+    /* Flat Multicolor Icon Tiles (Rounded) */
     body.icon-theme-flat-multicolor .app-icon-tile {
       color: var(--icon-tint, var(--primary));
     }
@@ -537,6 +539,42 @@
         background-color: color-mix(in srgb, var(--icon-tint, var(--link)) 16%, var(--card));
         border-color: color-mix(in srgb, var(--icon-tint, var(--link)) 28%, transparent);
       }
+    }
+
+    /* Default Icon Theme: Flat Tanpa Shape (No Rounded Box Container) */
+    body.icon-theme-flat-clean .app-icon-tile,
+    body.theme-dark.icon-theme-flat-clean .app-icon-tile,
+    .preview-tile-flat-clean {
+      background-color: transparent;
+      background-image: none;
+      border-color: transparent;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: visible;
+      color: var(--primary);
+    }
+
+    body.theme-dark.icon-theme-flat-clean .app-icon-tile,
+    body.theme-dark .preview-tile-flat-clean {
+      color: var(--link);
+    }
+
+    body.icon-theme-flat-clean .app-icon-tile > svg,
+    .preview-tile-flat-clean > svg {
+      transform: scale(1.16);
+    }
+
+    body.icon-theme-flat-clean .app-header .header-brand-badge,
+    body.theme-dark.icon-theme-flat-clean .app-header .header-brand-badge,
+    body.icon-theme-flat-clean .app-header.header-colored .header-brand-badge {
+      background-color: transparent;
+      border-color: transparent;
+      border-radius: 0;
+      overflow: visible;
+    }
+
+    body.icon-theme-flat-clean .app-header .header-brand-badge > svg {
+      transform: scale(1.18);
     }
 
     /* iOS Liquid Glass Icon Tiles (and mini preview) */
@@ -743,7 +781,7 @@
     }
   </style>
 </head>
-<body class="theme-white icon-theme-flat-theme bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+<body class="theme-white icon-theme-flat-clean bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
   <div id="app" class="max-w-2xl mx-auto flex flex-col pb-28">
     <!-- Top Header -->
     <header id="app-header" class="app-header sticky top-0 z-30 px-4 sm:px-6 py-3">
@@ -1492,17 +1530,17 @@
             <div class="pt-3.5 border-t border-[var(--card-border)] space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-bold" data-i18n="iconTheme">Icon Theme</span>
-                <span id="icon-theme-label" class="text-xs font-medium text-[var(--muted-foreground)]">Flat Sesuai Tema Warna</span>
+                <span id="icon-theme-label" class="text-xs font-medium text-[var(--muted-foreground)]">Flat Tanpa Shape</span>
               </div>
               <div class="space-y-2">
                 <button
                   type="button"
                   data-action="set-icon-theme"
-                  data-icon-theme="liquid-glass"
-                  class="icon-theme-option-btn w-full px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-left cursor-pointer"
+                  data-icon-theme="flat-clean"
+                  class="icon-theme-option-btn is-active w-full px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-left cursor-pointer"
                 >
                   <div class="flex items-center gap-3 min-w-0">
-                    <span class="preview-tile-liquid-glass w-9 h-9 flex items-center justify-center shrink-0" style="--icon-tint:#3b82f6">
+                    <span class="preview-tile-flat-clean w-9 h-9 flex items-center justify-center shrink-0">
                       <svg class="duo-icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
                         <rect class="ico-fill" x="3.5" y="3.5" width="6.5" height="6.5"/>
                         <rect class="ico-fill" x="14" y="3.5" width="6.5" height="6.5"/>
@@ -1515,8 +1553,37 @@
                       </svg>
                     </span>
                     <div class="min-w-0">
-                      <div class="text-xs font-bold" data-i18n="iconThemeLiquidGlass">Liquid Glass</div>
-                      <div class="text-[11px] text-[var(--muted-foreground)]" data-i18n="iconThemeLiquidGlassDesc">Efek kaca transparan ala iOS</div>
+                      <div class="text-xs font-bold" data-i18n="iconThemeFlatClean">Flat Tanpa Shape</div>
+                      <div class="text-[11px] text-[var(--muted-foreground)]" data-i18n="iconThemeFlatCleanDesc">Ikon murni tanpa kotak rounded sesuai warna tema</div>
+                    </div>
+                  </div>
+                  <svg class="icon-theme-check duo-icon w-4 h-4 shrink-0 text-[var(--primary)]" viewBox="0 0 24 24" aria-hidden="true">
+                    <polyline points="4.5 12.5 9.5 17.5 19.5 7"></polyline>
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  data-action="set-icon-theme"
+                  data-icon-theme="flat-theme"
+                  class="icon-theme-option-btn w-full px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-left cursor-pointer"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="preview-tile-flat-theme w-9 h-9 flex items-center justify-center shrink-0">
+                      <svg class="duo-icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect class="ico-fill" x="3.5" y="3.5" width="6.5" height="6.5"/>
+                        <rect class="ico-fill" x="14" y="3.5" width="6.5" height="6.5"/>
+                        <rect class="ico-fill" x="3.5" y="14" width="6.5" height="6.5"/>
+                        <rect class="ico-fill" x="14" y="14" width="6.5" height="6.5"/>
+                        <rect x="3.5" y="3.5" width="6.5" height="6.5"/>
+                        <rect x="14" y="3.5" width="6.5" height="6.5"/>
+                        <rect x="3.5" y="14" width="6.5" height="6.5"/>
+                        <rect x="14" y="14" width="6.5" height="6.5"/>
+                      </svg>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold" data-i18n="iconThemeFlatTheme">Flat Rounded (Tema Warna)</div>
+                      <div class="text-[11px] text-[var(--muted-foreground)]" data-i18n="iconThemeFlatThemeDesc">Ikon dengan kotak rounded mengikuti warna tema</div>
                     </div>
                   </div>
                   <svg class="icon-theme-check hidden duo-icon w-4 h-4 shrink-0 text-[var(--primary)]" viewBox="0 0 24 24" aria-hidden="true">
@@ -1540,8 +1607,8 @@
                       </svg>
                     </span>
                     <div class="min-w-0">
-                      <div class="text-xs font-bold" data-i18n="iconThemeFlatMulti">Flat Multicolor</div>
-                      <div class="text-[11px] text-[var(--muted-foreground)]" data-i18n="iconThemeFlatMultiDesc">Ikon &amp; navigasi flat warna-warni</div>
+                      <div class="text-xs font-bold" data-i18n="iconThemeFlatMulti">Flat Multicolor (Rounded)</div>
+                      <div class="text-[11px] text-[var(--muted-foreground)]" data-i18n="iconThemeFlatMultiDesc">Ikon &amp; navigasi kotak rounded warna-warni</div>
                     </div>
                   </div>
                   <svg class="icon-theme-check hidden duo-icon w-4 h-4 shrink-0 text-[var(--primary)]" viewBox="0 0 24 24" aria-hidden="true">
@@ -1552,11 +1619,11 @@
                 <button
                   type="button"
                   data-action="set-icon-theme"
-                  data-icon-theme="flat-theme"
-                  class="icon-theme-option-btn is-active w-full px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-left cursor-pointer"
+                  data-icon-theme="liquid-glass"
+                  class="icon-theme-option-btn w-full px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-left cursor-pointer"
                 >
                   <div class="flex items-center gap-3 min-w-0">
-                    <span class="preview-tile-flat-theme w-9 h-9 flex items-center justify-center shrink-0">
+                    <span class="preview-tile-liquid-glass w-9 h-9 flex items-center justify-center shrink-0" style="--icon-tint:#3b82f6">
                       <svg class="duo-icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
                         <rect class="ico-fill" x="3.5" y="3.5" width="6.5" height="6.5"/>
                         <rect class="ico-fill" x="14" y="3.5" width="6.5" height="6.5"/>
@@ -1569,11 +1636,11 @@
                       </svg>
                     </span>
                     <div class="min-w-0">
-                      <div class="text-xs font-bold" data-i18n="iconThemeFlatTheme">Flat Sesuai Tema Warna</div>
-                      <div class="text-[11px] text-[var(--muted-foreground)]" data-i18n="iconThemeFlatThemeDesc">Ikon &amp; navigasi flat mengikuti warna tema</div>
+                      <div class="text-xs font-bold" data-i18n="iconThemeLiquidGlass">Liquid Glass (Rounded)</div>
+                      <div class="text-[11px] text-[var(--muted-foreground)]" data-i18n="iconThemeLiquidGlassDesc">Efek kaca transparan rounded ala iOS</div>
                     </div>
                   </div>
-                  <svg class="icon-theme-check duo-icon w-4 h-4 shrink-0 text-[var(--primary)]" viewBox="0 0 24 24" aria-hidden="true">
+                  <svg class="icon-theme-check hidden duo-icon w-4 h-4 shrink-0 text-[var(--primary)]" viewBox="0 0 24 24" aria-hidden="true">
                     <polyline points="4.5 12.5 9.5 17.5 19.5 7"></polyline>
                   </svg>
                 </button>
@@ -2238,12 +2305,14 @@
           themeLabel: 'Tema',
           themeColor: 'Warna Tema',
           iconTheme: 'Icon Theme',
-          iconThemeLiquidGlass: 'Liquid Glass',
-          iconThemeLiquidGlassDesc: 'Efek kaca transparan ala iOS',
-          iconThemeFlatMulti: 'Flat Multicolor',
-          iconThemeFlatMultiDesc: 'Ikon & navigasi flat warna-warni',
-          iconThemeFlatTheme: 'Flat Sesuai Tema Warna',
-          iconThemeFlatThemeDesc: 'Ikon & navigasi flat mengikuti warna tema',
+          iconThemeFlatClean: 'Flat Tanpa Shape',
+          iconThemeFlatCleanDesc: 'Ikon murni tanpa kotak rounded sesuai warna tema',
+          iconThemeFlatTheme: 'Flat Rounded (Tema Warna)',
+          iconThemeFlatThemeDesc: 'Ikon dengan kotak rounded mengikuti warna tema',
+          iconThemeFlatMulti: 'Flat Multicolor (Rounded)',
+          iconThemeFlatMultiDesc: 'Ikon & navigasi kotak rounded warna-warni',
+          iconThemeLiquidGlass: 'Liquid Glass (Rounded)',
+          iconThemeLiquidGlassDesc: 'Efek kaca transparan rounded ala iOS',
           headerBg: 'Header Background',
           fontSize: 'Ukuran Font',
           fontStandar: 'Standar',
@@ -2377,12 +2446,14 @@
           themeLabel: 'Theme',
           themeColor: 'Theme Color',
           iconTheme: 'Icon Theme',
-          iconThemeLiquidGlass: 'Liquid Glass',
-          iconThemeLiquidGlassDesc: 'Translucent iOS liquid glass style',
-          iconThemeFlatMulti: 'Flat Multicolor',
-          iconThemeFlatMultiDesc: 'Colorful flat icons & navigation bar',
-          iconThemeFlatTheme: 'Flat Theme Color',
-          iconThemeFlatThemeDesc: 'Flat icons & nav matching theme color',
+          iconThemeFlatClean: 'Flat No Shape',
+          iconThemeFlatCleanDesc: 'Clean icons without rounded box matching theme color',
+          iconThemeFlatTheme: 'Flat Rounded (Theme Color)',
+          iconThemeFlatThemeDesc: 'Icons with rounded shape matching theme color',
+          iconThemeFlatMulti: 'Flat Multicolor (Rounded)',
+          iconThemeFlatMultiDesc: 'Colorful rounded icons & navigation bar',
+          iconThemeLiquidGlass: 'Liquid Glass (Rounded)',
+          iconThemeLiquidGlassDesc: 'Translucent rounded iOS liquid glass style',
           headerBg: 'Header Background',
           fontSize: 'Font Size',
           fontStandar: 'Standard',
@@ -2485,13 +2556,14 @@
       };
 
       const ICON_THEMES = {
-        'liquid-glass':    { labelId: 'Liquid Glass',            labelEn: 'Liquid Glass',     shortId: 'Liquid Glass', shortEn: 'Liquid Glass', bodyClass: 'icon-theme-liquid-glass' },
-        'flat-multicolor': { labelId: 'Flat Multicolor',         labelEn: 'Flat Multicolor',  shortId: 'Multicolor',   shortEn: 'Multicolor',   bodyClass: 'icon-theme-flat-multicolor' },
-        'flat-theme':      { labelId: 'Flat Sesuai Tema Warna',  labelEn: 'Flat Theme Color', shortId: 'Flat Tema',    shortEn: 'Flat Theme',   bodyClass: 'icon-theme-flat-theme' }
+        'flat-clean':      { labelId: 'Flat Tanpa Shape',          labelEn: 'Flat No Shape',              shortId: 'Tanpa Shape',  shortEn: 'No Shape',     bodyClass: 'icon-theme-flat-clean' },
+        'flat-theme':      { labelId: 'Flat Rounded (Tema Warna)', labelEn: 'Flat Rounded (Theme Color)', shortId: 'Flat Rounded', shortEn: 'Flat Rounded', bodyClass: 'icon-theme-flat-theme' },
+        'flat-multicolor': { labelId: 'Flat Multicolor (Rounded)', labelEn: 'Flat Multicolor (Rounded)',  shortId: 'Multicolor',   shortEn: 'Multicolor',   bodyClass: 'icon-theme-flat-multicolor' },
+        'liquid-glass':    { labelId: 'Liquid Glass (Rounded)',    labelEn: 'Liquid Glass (Rounded)',     shortId: 'Liquid Glass', shortEn: 'Liquid Glass', bodyClass: 'icon-theme-liquid-glass' }
       };
 
       function normalizeIconTheme(mode) {
-        return Object.prototype.hasOwnProperty.call(ICON_THEMES, mode) ? mode : 'flat-theme';
+        return Object.prototype.hasOwnProperty.call(ICON_THEMES, mode) ? mode : 'flat-clean';
       }
 
       function getIconThemeLabel(mode) {
@@ -2506,7 +2578,7 @@
 
       function applyIconTheme(mode, persist) {
         const next = normalizeIconTheme(mode);
-        document.body.classList.remove('icon-theme-liquid-glass', 'icon-theme-flat-multicolor', 'icon-theme-flat-theme');
+        document.body.classList.remove('icon-theme-flat-clean', 'icon-theme-liquid-glass', 'icon-theme-flat-multicolor', 'icon-theme-flat-theme');
         document.body.classList.add(ICON_THEMES[next].bodyClass);
 
         document.querySelectorAll('[data-action="set-icon-theme"]').forEach(btn => {
@@ -2521,6 +2593,7 @@
 
         store.iconTheme = next;
         if (persist) {
+          store.iconThemeMigratedV2 = true;
           saveData(store);
         }
         return next;
@@ -2686,7 +2759,7 @@
         const accentLabelEl = document.getElementById('accent-color-label');
         if (accentLabelEl) accentLabelEl.textContent = getAccentLabel(store.accentColor || 'blue');
         const iconThemeLabelEl = document.getElementById('icon-theme-label');
-        if (iconThemeLabelEl) iconThemeLabelEl.textContent = getIconThemeLabel(store.iconTheme || 'flat-theme');
+        if (iconThemeLabelEl) iconThemeLabelEl.textContent = getIconThemeLabel(store.iconTheme || 'flat-clean');
         const headerLabelEl = document.getElementById('header-bg-label');
         if (headerLabelEl) headerLabelEl.textContent = getHeaderLabel(store.headerBg || 'default');
 
@@ -5432,9 +5505,17 @@
         if (e.key === 'ArrowRight') changeDate(1);
       });
 
+      if (!store.iconThemeMigratedV2) {
+        if (!store.iconTheme || store.iconTheme === 'flat-theme') {
+          store.iconTheme = 'flat-clean';
+        }
+        store.iconThemeMigratedV2 = true;
+        saveData(store);
+      }
+
       applyTheme(store.theme || 'white', false);
       applyAccentColor(store.accentColor || 'blue', false);
-      applyIconTheme(store.iconTheme || 'flat-theme', false);
+      applyIconTheme(store.iconTheme || 'flat-clean', false);
       applyHeaderBg(store.headerBg || 'default', false);
       applyFontSize(store.fontSize || 'standar', false);
       applyLanguage(store.lang || 'id', false);
