@@ -948,6 +948,11 @@
             <div id="manual-summary-cc-list" class="space-y-1.5"></div>
           </div>
 
+          <div id="manual-summary-actor-wrap" class="hidden pt-3 border-t border-[var(--card-border)] space-y-1.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]" data-i18n="summaryPerActor">Total per Aktor</p>
+            <div id="manual-summary-actor-list" class="space-y-1.5"></div>
+          </div>
+
           <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] px-3.5 py-3 flex items-center justify-between gap-2">
             <span class="text-xs sm:text-sm font-bold truncate" data-i18n="totalSummaryExpense">Total Summary Expense</span>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -1990,6 +1995,7 @@
           resetSummary: 'Reset',
           confirmReset: 'Yakin Reset?',
           summaryPerCC: 'Total per CC',
+          summaryPerActor: 'Total per Aktor',
           totalSummaryExpense: 'Total Summary Expense',
           addSummaryRow: '+ Tambah Baris',
           customRowPlaceholder: 'Keterangan (misal: Potongan / Cashback)',
@@ -2112,6 +2118,7 @@
           resetSummary: 'Reset',
           confirmReset: 'Confirm Reset?',
           summaryPerCC: 'Total per CC',
+          summaryPerActor: 'Total per Actor',
           totalSummaryExpense: 'Total Summary Expense',
           addSummaryRow: '+ Add Row',
           customRowPlaceholder: 'Label (e.g. Cashback / Adjustment)',
@@ -3527,10 +3534,12 @@
       function updateManualSummaryTotals() {
         const ms = ensureManualSummary();
         let grandTotal = 0;
+        const actorTotals = [];
 
         for (const actor of store.actors) {
           const actorSum = getManualActorTotal(actor.id);
           grandTotal += actorSum;
+          actorTotals.push({ actor, sum: actorSum });
           const actorEl = document.querySelector(`[data-manual-actor-total="${CSS.escape(actor.id)}"]`);
           if (actorEl) {
             actorEl.textContent = formatRupiah(actorSum);
@@ -3570,6 +3579,23 @@
           } else {
             ccWrap.classList.add('hidden');
             ccList.innerHTML = '';
+          }
+        }
+
+        const actorWrap = document.getElementById('manual-summary-actor-wrap');
+        const actorList = document.getElementById('manual-summary-actor-list');
+        if (actorWrap && actorList) {
+          if (actorTotals.length > 0) {
+            actorWrap.classList.remove('hidden');
+            actorList.innerHTML = actorTotals.map(({ actor, sum }) => `
+              <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[var(--content)] text-xs">
+                <span class="font-bold truncate min-w-0" style="color:${actor.color}">${esc(actor.name)}</span>
+                <span class="font-bold tabular-nums shrink-0 text-right ${sum < 0 ? 'text-[var(--error)]' : ''}">${formatRupiah(sum)}</span>
+              </div>
+            `).join('');
+          } else {
+            actorWrap.classList.add('hidden');
+            actorList.innerHTML = '';
           }
         }
 
