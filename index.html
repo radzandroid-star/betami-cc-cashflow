@@ -1819,6 +1819,7 @@
       let chartFilterActor = '';
       let chartFilterCC = '';
       let chartFilterCategory = '';
+      let expandedChartKeys = new Set();
       let lastChartTotal = 0;
       let lastManualGrandTotal = 0;
       let manualResetPending = false;
@@ -3304,10 +3305,11 @@
             key = item.categoryId;
             meta = findCategory(item.categoryId);
           }
-          const cur = bucket.get(key) || { label: meta.name, color: meta.color, sum: 0, count: 0, sub: new Map() };
+          const cur = bucket.get(key) || { key, label: meta.name, color: meta.color, sum: 0, count: 0, sub: new Map(), items: [] };
           const amt = Number(item.amount || 0);
           cur.sum += amt;
           cur.count += 1;
+          cur.items.push(item);
 
           if (reportChartGroup === 'actor') {
             const cc = findCC(item.ccId);
@@ -3331,6 +3333,8 @@
           const rawPct = total > 0 ? (entry.sum / total) * 100 : 0;
           const pctLabel = rawPct > 0 && rawPct < 1 ? '<1' : String(Math.round(rawPct));
           const barWidth = entry.sum > 0 ? Math.max(2, Math.min(100, rawPct)) : 0;
+          const expandKey = `${reportChartGroup}::${entry.key}`;
+          const isExpanded = expandedChartKeys.has(expandKey);
 
           let detailHTML = '';
           if ((reportChartGroup === 'actor' || reportChartGroup === 'cc') && entry.sub.size > 0) {
@@ -3350,22 +3354,78 @@
             `;
           }
 
+          let txListHTML = '';
+          if (isExpanded && entry.items.length > 0) {
+            const sortedItems = entry.items.slice().sort((a, b) =>
+              b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0)
+            );
+            txListHTML = `
+              <div class="mt-2 rounded-xl bg-[var(--content)] border border-[var(--card-border)] divide-y divide-[var(--card-border)] overflow-clip">
+                ${sortedItems.map(tx => {
+                  const actor = findActor(tx.actorId);
+                  const cc = findCC(tx.ccId);
+                  const cat = findCategory(tx.categoryId);
+                  let primaryMeta = '';
+                  if (reportChartGroup === 'actor') {
+                    primaryMeta = `
+                      <span class="font-bold" style="color:${cc.color}">${esc(cc.name)}</span>
+                      <span class="text-[var(--muted-foreground)]"> · ${esc(cat.name)}</span>
+                    `;
+                  } else if (reportChartGroup === 'cc') {
+                    primaryMeta = `
+                      <span class="font-bold text-[var(--foreground)]">${esc(actor.name)}</span>
+                      <span class="text-[var(--muted-foreground)]"> · ${esc(cat.name)}</span>
+                    `;
+                  } else {
+                    primaryMeta = `
+                      <span class="font-bold text-[var(--foreground)]">${esc(actor.name)}</span>
+                      <span class="font-bold ml-1.5" style="color:${cc.color}">${esc(cc.name)}</span>
+                    `;
+                  }
+                  return `
+                    <div class="px-3 py-2 flex items-start justify-between gap-2.5 text-[11px]">
+                      <div class="min-w-0 space-y-0.5">
+                        <div class="leading-snug break-words">${primaryMeta}</div>
+                        <div class="text-[var(--muted-foreground)] leading-snug break-words">
+                          <span class="tabular-nums">${esc(formatRangeDate(tx.date))}</span>${tx.note ? ` · ${esc(tx.note)}` : ''}
+                        </div>
+                      </div>
+                      <span class="font-bold tabular-nums shrink-0 text-right text-[var(--foreground)]">${formatRupiah(tx.amount)}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          }
+
           return `
-            <div class="space-y-1.5">
-              <div class="flex items-baseline justify-between gap-2 text-xs">
-                <span class="min-w-0 truncate">
-                  <span class="font-bold" style="color:${entry.color}">${esc(entry.label)}</span>
-                  <span class="text-[11px] text-[var(--muted-foreground)] ml-1 tabular-nums">(${entry.count})</span>
-                </span>
-                <span class="shrink-0 tabular-nums text-right">
-                  <span class="font-bold text-[var(--foreground)]">${formatRupiah(entry.sum)}</span>
-                  <span class="text-[var(--muted-foreground)] ml-1.5">${pctLabel}%</span>
-                </span>
-              </div>
-              <div class="chart-bar-track">
-                <div class="chart-bar-fill" style="width:${barWidth.toFixed(2)}%;background:${entry.color}"></div>
-              </div>
+            <div>
+              <button
+                type="button"
+                data-action="toggle-chart-breakdown"
+                data-chart-key="${esc(expandKey)}"
+                aria-expanded="${isExpanded ? 'true' : 'false'}"
+                class="w-full text-left space-y-1.5 cursor-pointer rounded-xl py-0.5 transition-opacity active:opacity-80"
+              >
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="flex items-center gap-1 min-w-0 truncate">
+                    <svg class="w-3.5 h-3.5 shrink-0 text-[var(--muted-foreground)] transition-transform duration-150 ${isExpanded ? 'rotate-90' : ''}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M6 3.5L10.5 8L6 12.5"/>
+                    </svg>
+                    <span class="font-bold truncate" style="color:${entry.color}">${esc(entry.label)}</span>
+                    <span class="text-[11px] text-[var(--muted-foreground)] shrink-0 tabular-nums">(${entry.count})</span>
+                  </span>
+                  <span class="shrink-0 tabular-nums text-right">
+                    <span class="font-bold text-[var(--foreground)]">${formatRupiah(entry.sum)}</span>
+                    <span class="text-[var(--muted-foreground)] ml-1.5">${pctLabel}%</span>
+                  </span>
+                </div>
+                <div class="chart-bar-track">
+                  <div class="chart-bar-fill" style="width:${barWidth.toFixed(2)}%;background:${entry.color}"></div>
+                </div>
+              </button>
               ${detailHTML}
+              ${txListHTML}
             </div>
           `;
         }).join('');
@@ -4050,6 +4110,18 @@
             }
             break;
           }
+          case 'toggle-chart-breakdown': {
+            const key = trigger.dataset.chartKey;
+            if (key) {
+              if (expandedChartKeys.has(key)) {
+                expandedChartKeys.delete(key);
+              } else {
+                expandedChartKeys.add(key);
+              }
+              renderReportChart();
+            }
+            break;
+          }
           case 'reset-chart-filters':
             chartFilterActor = '';
             chartFilterCC = '';
@@ -4057,6 +4129,7 @@
             chartDateCustom = false;
             chartStartDate = reportStartDate;
             chartEndDate = reportEndDate;
+            expandedChartKeys.clear();
             renderReportChart();
             break;
           case 'clear-filters':
