@@ -852,9 +852,27 @@
 
           <!-- Chart Total Bill Summary -->
           <div id="chart-summary-box" class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] px-3.5 py-2.5 space-y-1">
-            <div class="flex items-baseline justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
               <span id="chart-summary-title" class="text-xs font-semibold text-[var(--muted-foreground)] truncate min-w-0" data-i18n="totalBill">Total Tagihan</span>
-              <span id="chart-summary-total" class="text-base sm:text-lg font-extrabold tracking-tight tabular-nums shrink-0 text-right">Rp 0</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="chart-summary-total" class="text-base sm:text-lg font-extrabold tracking-tight tabular-nums text-right">Rp 0</span>
+                <button
+                  id="btn-copy-chart-total"
+                  type="button"
+                  data-action="copy-chart-total"
+                  class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] active:scale-95 transition-all cursor-pointer shrink-0"
+                  aria-label="Copy Total Bill"
+                  title="Copy"
+                >
+                  <svg class="copy-icon-default w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="7" y="7" width="10" height="10" rx="2"/>
+                    <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+                  </svg>
+                  <svg class="copy-icon-done hidden w-3.5 h-3.5 text-[var(--chart-2)]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="4 10.5 8 14.5 16 6.5"/>
+                  </svg>
+                </button>
+              </div>
             </div>
             <div class="flex items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)]">
               <span id="chart-summary-meta" class="truncate min-w-0"></span>
@@ -874,6 +892,66 @@
           </div>
 
           <div id="report-bar-chart" class="space-y-3"></div>
+        </div>
+
+        <!-- Custom Manual Summary Expense Table -->
+        <div id="report-manual-summary-card" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold" data-i18n="summaryExpense">Summary Expense</h3>
+              <p class="text-[11px] text-[var(--muted-foreground)]" data-i18n="summaryExpenseHint">Input manual tagihan per aktor &amp; CC (bisa minus)</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                id="btn-copy-manual-summary"
+                type="button"
+                data-action="copy-manual-summary"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] transition-colors cursor-pointer"
+                data-i18n="copySummary"
+              >
+                Copy Tabel
+              </button>
+              <button
+                id="btn-reset-manual-summary"
+                type="button"
+                data-action="reset-manual-summary"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] text-[var(--error)] hover:bg-[var(--content)] transition-colors cursor-pointer"
+                data-i18n="resetSummary"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div id="manual-summary-actors" class="space-y-3"></div>
+
+          <div id="manual-summary-cc-wrap" class="hidden pt-3 border-t border-[var(--card-border)] space-y-1.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]" data-i18n="summaryPerCC">Total per CC</p>
+            <div id="manual-summary-cc-list" class="space-y-1.5"></div>
+          </div>
+
+          <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] px-3.5 py-3 flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold truncate" data-i18n="totalSummaryExpense">Total Summary Expense</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="manual-summary-grand-total" class="text-lg sm:text-xl font-extrabold tracking-tight tabular-nums text-right">Rp 0</span>
+              <button
+                id="btn-copy-manual-grand"
+                type="button"
+                data-action="copy-manual-grand"
+                class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] active:scale-95 transition-all cursor-pointer shrink-0"
+                aria-label="Copy Total Summary Expense"
+                title="Copy"
+              >
+                <svg class="copy-icon-default w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="7" y="7" width="10" height="10" rx="2"/>
+                  <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+                </svg>
+                <svg class="copy-icon-done hidden w-3.5 h-3.5 text-[var(--chart-2)]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 10.5 8 14.5 16 6.5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Export & Filter Bar -->
@@ -1596,7 +1674,8 @@
 
       function formatRupiah(num) {
         const n = Math.round(Number(num) || 0);
-        return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        const absStr = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return (n < 0 ? '-Rp ' : 'Rp ') + absStr;
       }
 
       function esc(str) {
@@ -1717,6 +1796,10 @@
       let chartFilterActor = '';
       let chartFilterCC = '';
       let chartFilterCategory = '';
+      let lastChartTotal = 0;
+      let lastManualGrandTotal = 0;
+      let manualResetPending = false;
+      let manualResetTimer = null;
 
       let formSelectedActor = '';
       let formSelectedCC = '';
@@ -1876,7 +1959,21 @@
           toastBackupInvalid: 'Format backup tidak valid',
           toastRestoreSuccess: 'Restore berhasil',
           toastBackupCorrupt: 'File backup rusak / bukan JSON',
-          toastFileReadError: 'Gagal membaca file'
+          toastFileReadError: 'Gagal membaca file',
+          summaryExpense: 'Summary Expense',
+          summaryExpenseHint: 'Input manual tagihan per aktor & CC (bisa minus)',
+          copySummary: 'Copy Tabel',
+          resetSummary: 'Reset',
+          confirmReset: 'Yakin Reset?',
+          summaryPerCC: 'Total per CC',
+          totalSummaryExpense: 'Total Summary Expense',
+          addSummaryRow: '+ Tambah Baris',
+          customRowPlaceholder: 'Keterangan (misal: Potongan / Cashback)',
+          copyActorTotal: 'Copy',
+          toastNumberCopied: 'Angka disalin',
+          toastSummaryCopied: 'Summary Expense disalin, siap paste ke Excel',
+          toastSummaryReset: 'Input Summary Expense direset',
+          summaryNeedSetup: 'Tambahkan Aktor & CC di Settings terlebih dahulu'
         },
         en: {
           navDashboard: 'Dashboard',
@@ -1984,7 +2081,21 @@
           toastBackupInvalid: 'Invalid backup format',
           toastRestoreSuccess: 'Restore successful',
           toastBackupCorrupt: 'Corrupted backup / invalid JSON',
-          toastFileReadError: 'Failed to read file'
+          toastFileReadError: 'Failed to read file',
+          summaryExpense: 'Summary Expense',
+          summaryExpenseHint: 'Manual bill input per actor & CC (supports minus)',
+          copySummary: 'Copy Table',
+          resetSummary: 'Reset',
+          confirmReset: 'Confirm Reset?',
+          summaryPerCC: 'Total per CC',
+          totalSummaryExpense: 'Total Summary Expense',
+          addSummaryRow: '+ Add Row',
+          customRowPlaceholder: 'Label (e.g. Cashback / Adjustment)',
+          copyActorTotal: 'Copy',
+          toastNumberCopied: 'Number copied',
+          toastSummaryCopied: 'Summary Expense copied, ready to paste in Excel',
+          toastSummaryReset: 'Summary Expense cleared',
+          summaryNeedSetup: 'Add Actors & Credit Cards in Settings first'
         }
       };
 
@@ -3118,6 +3229,7 @@
         const { from, to } = getNormalizedChartRange();
         const rows = getChartExpenses();
         const total = rows.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        lastChartTotal = Math.round(total);
 
         const titleParts = [t('totalBill')];
         if (chartFilterActor) titleParts.push(findActor(chartFilterActor).name);
@@ -3236,6 +3348,361 @@
         }).join('');
       }
 
+      // COPY HELPERS & MANUAL SUMMARY EXPENSE TABLE
+      async function copyPlainText(text) {
+        const str = String(text ?? '');
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(str);
+            copied = true;
+          }
+        } catch (_) {}
+        if (!copied) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = str;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, str.length);
+            copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (_) {
+            copied = false;
+          }
+        }
+        return copied;
+      }
+
+      function flashCopyButtonIcon(btn) {
+        if (!btn) return;
+        const defIcon = btn.querySelector('.copy-icon-default');
+        const doneIcon = btn.querySelector('.copy-icon-done');
+        if (!defIcon || !doneIcon) return;
+        defIcon.classList.add('hidden');
+        doneIcon.classList.remove('hidden');
+        clearTimeout(btn._copyFlashTimer);
+        btn._copyFlashTimer = setTimeout(() => {
+          doneIcon.classList.add('hidden');
+          defIcon.classList.remove('hidden');
+        }, 1400);
+      }
+
+      function ensureManualSummary() {
+        if (!store.manualSummary || typeof store.manualSummary !== 'object') {
+          store.manualSummary = { values: {}, extras: [] };
+        }
+        if (!store.manualSummary.values || typeof store.manualSummary.values !== 'object') {
+          store.manualSummary.values = {};
+        }
+        if (!Array.isArray(store.manualSummary.extras)) {
+          store.manualSummary.extras = [];
+        }
+        return store.manualSummary;
+      }
+
+      function parseSignedAmount(raw) {
+        const s = String(raw ?? '').trim();
+        if (!s || s === '-') return null;
+        const isNeg = s.startsWith('-');
+        const digits = s.replace(/[^\d]/g, '');
+        if (!digits) return null;
+        const val = parseInt(digits, 10);
+        if (!Number.isFinite(val)) return null;
+        return isNeg && val !== 0 ? -val : val;
+      }
+
+      function formatSignedInputDisplay(numOrRaw) {
+        if (numOrRaw === null || numOrRaw === undefined || numOrRaw === '') return '';
+        if (numOrRaw === '-') return '-';
+        const n = Math.round(Number(numOrRaw));
+        if (!Number.isFinite(n)) return '';
+        const absStr = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return n < 0 ? '-' + absStr : absStr;
+      }
+
+      function getManualActorTotal(actorId) {
+        const ms = ensureManualSummary();
+        let sum = 0;
+        for (const cc of store.ccs) {
+          const val = ms.values[`${actorId}::${cc.id}`];
+          if (typeof val === 'number' && Number.isFinite(val)) {
+            sum += val;
+          }
+        }
+        for (const ex of ms.extras) {
+          if (ex.actorId === actorId && typeof ex.amount === 'number' && Number.isFinite(ex.amount)) {
+            sum += ex.amount;
+          }
+        }
+        return Math.round(sum);
+      }
+
+      function updateManualSummaryTotals() {
+        const ms = ensureManualSummary();
+        let grandTotal = 0;
+
+        for (const actor of store.actors) {
+          const actorSum = getManualActorTotal(actor.id);
+          grandTotal += actorSum;
+          const actorEl = document.querySelector(`[data-manual-actor-total="${CSS.escape(actor.id)}"]`);
+          if (actorEl) {
+            actorEl.textContent = formatRupiah(actorSum);
+            actorEl.classList.toggle('text-[var(--error)]', actorSum < 0);
+          }
+        }
+
+        const ccWrap = document.getElementById('manual-summary-cc-wrap');
+        const ccList = document.getElementById('manual-summary-cc-list');
+        if (ccWrap && ccList) {
+          const ccRows = [];
+          for (const cc of store.ccs) {
+            let ccSum = 0;
+            let hasAny = false;
+            for (const actor of store.actors) {
+              const val = ms.values[`${actor.id}::${cc.id}`];
+              if (typeof val === 'number' && Number.isFinite(val)) {
+                ccSum += val;
+                if (val !== 0) hasAny = true;
+              }
+            }
+            if (hasAny) {
+              ccRows.push({ cc, sum: Math.round(ccSum) });
+            }
+          }
+          if (ccRows.length > 0) {
+            ccWrap.classList.remove('hidden');
+            ccList.innerHTML = ccRows.map(({ cc, sum }) => `
+              <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[var(--content)] text-xs">
+                <span class="font-bold truncate min-w-0" style="color:${cc.color}">${esc(cc.name)}</span>
+                <span class="font-bold tabular-nums shrink-0 text-right ${sum < 0 ? 'text-[var(--error)]' : ''}">${formatRupiah(sum)}</span>
+              </div>
+            `).join('');
+          } else {
+            ccWrap.classList.add('hidden');
+            ccList.innerHTML = '';
+          }
+        }
+
+        lastManualGrandTotal = Math.round(grandTotal);
+        const grandEl = document.getElementById('manual-summary-grand-total');
+        if (grandEl) {
+          grandEl.textContent = formatRupiah(lastManualGrandTotal);
+          grandEl.classList.toggle('text-[var(--error)]', lastManualGrandTotal < 0);
+        }
+      }
+
+      function renderManualSummary() {
+        const container = document.getElementById('manual-summary-actors');
+        if (!container) return;
+        const ms = ensureManualSummary();
+
+        const resetBtn = document.getElementById('btn-reset-manual-summary');
+        if (resetBtn && !manualResetPending) {
+          resetBtn.textContent = t('resetSummary');
+        }
+
+        if (store.actors.length === 0 || store.ccs.length === 0) {
+          container.innerHTML = `
+            <p class="text-xs text-[var(--muted-foreground)] text-center py-4">
+              ${esc(t('summaryNeedSetup'))}
+            </p>
+          `;
+          updateManualSummaryTotals();
+          return;
+        }
+
+        container.innerHTML = store.actors.map(actor => {
+          const actorExtras = ms.extras.filter(ex => ex.actorId === actor.id);
+          return `
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] overflow-clip">
+              <div class="px-3.5 py-2.5 bg-[var(--content)] border-b border-[var(--card-border)] flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-bold truncate min-w-0" style="color:${actor.color}">${esc(actor.name)}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span data-manual-actor-total="${esc(actor.id)}" class="text-xs sm:text-sm font-extrabold tabular-nums text-right">Rp 0</span>
+                  <button
+                    type="button"
+                    data-action="copy-actor-manual-total"
+                    data-actor-id="${esc(actor.id)}"
+                    class="p-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0"
+                    aria-label="Copy ${esc(actor.name)}"
+                    title="${esc(t('copyActorTotal'))}"
+                  >
+                    <svg class="copy-icon-default w-3 h-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="7" y="7" width="10" height="10" rx="2"/>
+                      <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+                    </svg>
+                    <svg class="copy-icon-done hidden w-3 h-3 text-[var(--chart-2)]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="4 10.5 8 14.5 16 6.5"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="divide-y divide-[var(--card-border)]">
+                ${store.ccs.map(cc => {
+                  const key = `${actor.id}::${cc.id}`;
+                  const val = ms.values[key];
+                  const isNeg = typeof val === 'number' && val < 0;
+                  const displayVal = typeof val === 'number' ? formatSignedInputDisplay(val) : '';
+                  return `
+                    <div class="px-3 py-2 flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold truncate min-w-0" style="color:${cc.color}">${esc(cc.name)}</span>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          data-action="toggle-manual-sign"
+                          data-manual-type="cc"
+                          data-manual-key="${esc(key)}"
+                          class="w-7 h-8 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-extrabold flex items-center justify-center cursor-pointer shrink-0 ${isNeg ? 'text-[var(--error)] border-[var(--error)]' : 'text-[var(--muted-foreground)]'}"
+                          aria-label="Toggle minus"
+                          title="+ / -"
+                        >±</button>
+                        <input
+                          type="text"
+                          inputmode="numeric"
+                          autocomplete="off"
+                          data-manual-input="cc"
+                          data-manual-key="${esc(key)}"
+                          value="${esc(displayVal)}"
+                          placeholder="0"
+                          aria-label="${esc(actor.name)} ${esc(cc.name)}"
+                          class="w-28 sm:w-32 px-2.5 py-1.5 text-xs font-bold tabular-nums text-right rounded-lg border border-[var(--border)] bg-[var(--content)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] ${isNeg ? 'text-[var(--error)]' : 'text-[var(--foreground)]'}"
+                        />
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+
+                ${actorExtras.map(ex => {
+                  const isNeg = typeof ex.amount === 'number' && ex.amount < 0;
+                  const displayVal = typeof ex.amount === 'number' ? formatSignedInputDisplay(ex.amount) : '';
+                  return `
+                    <div class="px-3 py-2 flex items-center justify-between gap-1.5">
+                      <input
+                        type="text"
+                        maxlength="36"
+                        data-manual-extra-label="${esc(ex.id)}"
+                        value="${esc(ex.label || '')}"
+                        placeholder="${esc(t('customRowPlaceholder'))}"
+                        class="min-w-0 flex-1 px-2 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+                      />
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          data-action="toggle-manual-sign"
+                          data-manual-type="extra"
+                          data-extra-id="${esc(ex.id)}"
+                          class="w-7 h-8 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-extrabold flex items-center justify-center cursor-pointer shrink-0 ${isNeg ? 'text-[var(--error)] border-[var(--error)]' : 'text-[var(--muted-foreground)]'}"
+                          aria-label="Toggle minus"
+                          title="+ / -"
+                        >±</button>
+                        <input
+                          type="text"
+                          inputmode="numeric"
+                          autocomplete="off"
+                          data-manual-input="extra"
+                          data-extra-id="${esc(ex.id)}"
+                          value="${esc(displayVal)}"
+                          placeholder="0"
+                          class="w-24 sm:w-28 px-2 py-1.5 text-xs font-bold tabular-nums text-right rounded-lg border border-[var(--border)] bg-[var(--content)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] ${isNeg ? 'text-[var(--error)]' : 'text-[var(--foreground)]'}"
+                        />
+                        <button
+                          type="button"
+                          data-action="delete-manual-extra"
+                          data-extra-id="${esc(ex.id)}"
+                          class="w-6 h-8 rounded-lg text-xs font-bold text-[var(--error)] hover:bg-[var(--content)] flex items-center justify-center cursor-pointer shrink-0"
+                          aria-label="${esc(t('del'))}"
+                        >×</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="px-3 py-1.5 border-t border-[var(--card-border)] flex items-center justify-between">
+                <button
+                  type="button"
+                  data-action="add-manual-extra"
+                  data-actor-id="${esc(actor.id)}"
+                  class="text-[11px] font-bold text-[var(--link)] hover:underline cursor-pointer py-0.5"
+                >${esc(t('addSummaryRow'))}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        updateManualSummaryTotals();
+      }
+
+      async function copyManualSummaryTable() {
+        const ms = ensureManualSummary();
+        if (store.actors.length === 0 || store.ccs.length === 0) {
+          showToast(t('toastNoDataCopy'));
+          return;
+        }
+        const hasExtras = ms.extras.some(ex => store.actors.some(a => a.id === ex.actorId));
+        const headers = [t('colActor'), ...store.ccs.map(c => c.name)];
+        if (hasExtras) headers.push(t('otherCategory'));
+        headers.push('Total');
+
+        const tsvLines = [headers.map(cleanCell).join('\t')];
+        const htmlRows = [];
+        const ccTotals = store.ccs.map(() => 0);
+        let extraGrandTotal = 0;
+        let grandTotal = 0;
+
+        for (const actor of store.actors) {
+          const rowVals = [actor.name];
+          let actorSum = 0;
+          store.ccs.forEach((cc, idx) => {
+            const v = ms.values[`${actor.id}::${cc.id}`];
+            const n = (typeof v === 'number' && Number.isFinite(v)) ? Math.round(v) : 0;
+            ccTotals[idx] += n;
+            actorSum += n;
+            rowVals.push(String(n));
+          });
+          if (hasExtras) {
+            const exSum = ms.extras
+              .filter(ex => ex.actorId === actor.id)
+              .reduce((s, ex) => s + ((typeof ex.amount === 'number' && Number.isFinite(ex.amount)) ? Math.round(ex.amount) : 0), 0);
+            extraGrandTotal += exSum;
+            actorSum += exSum;
+            rowVals.push(String(exSum));
+          }
+          grandTotal += actorSum;
+          rowVals.push(String(actorSum));
+          tsvLines.push(rowVals.map(cleanCell).join('\t'));
+          htmlRows.push(`<tr>${rowVals.map((c, i) => `<td>${i === 0 ? esc(c) : c}</td>`).join('')}</tr>`);
+        }
+
+        const totalRow = ['TOTAL', ...ccTotals.map(String)];
+        if (hasExtras) totalRow.push(String(extraGrandTotal));
+        totalRow.push(String(grandTotal));
+        tsvLines.push(totalRow.join('\t'));
+
+        const tsv = tsvLines.join('\n');
+        const htmlTable = `<table><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${htmlRows.join('')}<tr>${totalRow.map(c => `<td><b>${esc(c)}</b></td>`).join('')}</tr></tbody></table>`;
+
+        let copied = false;
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({
+              'text/plain': new Blob([tsv], { type: 'text/plain' }),
+              'text/html': new Blob([htmlTable], { type: 'text/html' })
+            })]);
+            copied = true;
+          }
+        } catch (_) {}
+        if (!copied) {
+          copied = await copyPlainText(tsv);
+        }
+        showToast(copied ? t('toastSummaryCopied') : t('toastCopyTableBelow'));
+      }
+
       function renderReport() {
         const startInput = document.getElementById('report-start-date');
         const endInput = document.getElementById('report-end-date');
@@ -3277,6 +3744,7 @@
         }
 
         renderReportChart();
+        renderManualSummary();
 
         const tableWrap = document.getElementById('report-table-wrap');
         if (rows.length === 0) {
@@ -3574,6 +4042,129 @@
           case 'toggle-report-filters':
             document.getElementById('report-filters-panel').classList.toggle('hidden');
             break;
+          case 'copy-chart-total': {
+            const valStr = String(Math.round(lastChartTotal || 0));
+            copyPlainText(valStr).then((ok) => {
+              if (ok) {
+                flashCopyButtonIcon(trigger);
+                showToast(`${t('toastNumberCopied')}: ${valStr}`);
+              }
+            });
+            break;
+          }
+          case 'copy-manual-grand': {
+            const valStr = String(Math.round(lastManualGrandTotal || 0));
+            copyPlainText(valStr).then((ok) => {
+              if (ok) {
+                flashCopyButtonIcon(trigger);
+                showToast(`${t('toastNumberCopied')}: ${valStr}`);
+              }
+            });
+            break;
+          }
+          case 'copy-actor-manual-total': {
+            const actorId = trigger.dataset.actorId;
+            if (!actorId) break;
+            const valStr = String(getManualActorTotal(actorId));
+            copyPlainText(valStr).then((ok) => {
+              if (ok) {
+                flashCopyButtonIcon(trigger);
+                showToast(`${t('toastNumberCopied')}: ${valStr}`);
+              }
+            });
+            break;
+          }
+          case 'copy-manual-summary':
+            copyManualSummaryTable();
+            break;
+          case 'reset-manual-summary': {
+            if (!manualResetPending) {
+              manualResetPending = true;
+              trigger.textContent = t('confirmReset');
+              clearTimeout(manualResetTimer);
+              manualResetTimer = setTimeout(() => {
+                manualResetPending = false;
+                const btn = document.getElementById('btn-reset-manual-summary');
+                if (btn) btn.textContent = t('resetSummary');
+              }, 3000);
+            } else {
+              manualResetPending = false;
+              clearTimeout(manualResetTimer);
+              store.manualSummary = { values: {}, extras: [] };
+              saveData(store);
+              renderManualSummary();
+              showToast(t('toastSummaryReset'));
+            }
+            break;
+          }
+          case 'toggle-manual-sign': {
+            const ms = ensureManualSummary();
+            const mType = trigger.dataset.manualType;
+            const row = trigger.parentElement;
+            const input = row ? row.querySelector('input[data-manual-input]') : null;
+            if (!input) break;
+
+            const curRaw = input.value.trim();
+            if (!curRaw) {
+              input.value = '-';
+              input.classList.add('text-[var(--error)]');
+              input.classList.remove('text-[var(--foreground)]');
+              trigger.classList.add('text-[var(--error)]', 'border-[var(--error)]');
+              trigger.classList.remove('text-[var(--muted-foreground)]');
+              input.focus();
+              break;
+            }
+            if (curRaw === '-') {
+              input.value = '';
+              input.classList.remove('text-[var(--error)]');
+              input.classList.add('text-[var(--foreground)]');
+              trigger.classList.remove('text-[var(--error)]', 'border-[var(--error)]');
+              trigger.classList.add('text-[var(--muted-foreground)]');
+              break;
+            }
+
+            const parsed = parseSignedAmount(curRaw);
+            if (parsed === null) break;
+            const flipped = parsed === 0 ? 0 : -parsed;
+            input.value = formatSignedInputDisplay(flipped);
+            const isNeg = flipped < 0;
+            input.classList.toggle('text-[var(--error)]', isNeg);
+            input.classList.toggle('text-[var(--foreground)]', !isNeg);
+            trigger.classList.toggle('text-[var(--error)]', isNeg);
+            trigger.classList.toggle('border-[var(--error)]', isNeg);
+            trigger.classList.toggle('text-[var(--muted-foreground)]', !isNeg);
+
+            if (mType === 'cc') {
+              const key = trigger.dataset.manualKey;
+              if (key) ms.values[key] = flipped;
+            } else if (mType === 'extra') {
+              const ex = ms.extras.find(x => x.id === trigger.dataset.extraId);
+              if (ex) ex.amount = flipped;
+            }
+            saveData(store);
+            updateManualSummaryTotals();
+            break;
+          }
+          case 'add-manual-extra': {
+            const actorId = trigger.dataset.actorId;
+            if (!actorId) break;
+            const ms = ensureManualSummary();
+            const newId = uid('mex');
+            ms.extras.push({ id: newId, actorId, label: '', amount: null });
+            saveData(store);
+            renderManualSummary();
+            const labelInput = document.querySelector(`[data-manual-extra-label="${CSS.escape(newId)}"]`);
+            if (labelInput) labelInput.focus();
+            break;
+          }
+          case 'delete-manual-extra': {
+            const extraId = trigger.dataset.extraId;
+            const ms = ensureManualSummary();
+            ms.extras = ms.extras.filter(x => x.id !== extraId);
+            saveData(store);
+            renderManualSummary();
+            break;
+          }
           case 'copy-report-excel':
             copyReportToExcel();
             break;
@@ -3854,6 +4445,81 @@
         });
       });
 
+      document.getElementById('manual-summary-actors').addEventListener('input', (e) => {
+        const target = e.target;
+        if (!target) return;
+        const ms = ensureManualSummary();
+
+        if (target.dataset.manualInput) {
+          const raw = String(target.value || '').trim();
+          const mType = target.dataset.manualInput;
+          const signBtn = target.parentElement ? target.parentElement.querySelector('[data-action="toggle-manual-sign"]') : null;
+
+          if (raw === '-') {
+            target.value = '-';
+            target.classList.add('text-[var(--error)]');
+            target.classList.remove('text-[var(--foreground)]');
+            if (signBtn) {
+              signBtn.classList.add('text-[var(--error)]', 'border-[var(--error)]');
+              signBtn.classList.remove('text-[var(--muted-foreground)]');
+            }
+            if (mType === 'cc' && target.dataset.manualKey) {
+              delete ms.values[target.dataset.manualKey];
+            } else if (mType === 'extra') {
+              const ex = ms.extras.find(x => x.id === target.dataset.extraId);
+              if (ex) ex.amount = null;
+            }
+            saveData(store);
+            updateManualSummaryTotals();
+            return;
+          }
+
+          const parsed = parseSignedAmount(raw);
+          if (parsed === null) {
+            target.value = '';
+            target.classList.remove('text-[var(--error)]');
+            target.classList.add('text-[var(--foreground)]');
+            if (signBtn) {
+              signBtn.classList.remove('text-[var(--error)]', 'border-[var(--error)]');
+              signBtn.classList.add('text-[var(--muted-foreground)]');
+            }
+            if (mType === 'cc' && target.dataset.manualKey) {
+              delete ms.values[target.dataset.manualKey];
+            } else if (mType === 'extra') {
+              const ex = ms.extras.find(x => x.id === target.dataset.extraId);
+              if (ex) ex.amount = null;
+            }
+          } else {
+            const isNeg = parsed < 0;
+            target.value = formatSignedInputDisplay(parsed);
+            target.classList.toggle('text-[var(--error)]', isNeg);
+            target.classList.toggle('text-[var(--foreground)]', !isNeg);
+            if (signBtn) {
+              signBtn.classList.toggle('text-[var(--error)]', isNeg);
+              signBtn.classList.toggle('border-[var(--error)]', isNeg);
+              signBtn.classList.toggle('text-[var(--muted-foreground)]', !isNeg);
+            }
+            if (mType === 'cc' && target.dataset.manualKey) {
+              ms.values[target.dataset.manualKey] = parsed;
+            } else if (mType === 'extra') {
+              const ex = ms.extras.find(x => x.id === target.dataset.extraId);
+              if (ex) ex.amount = parsed;
+            }
+          }
+          saveData(store);
+          updateManualSummaryTotals();
+          return;
+        }
+
+        if (target.dataset.manualExtraLabel) {
+          const ex = ms.extras.find(x => x.id === target.dataset.manualExtraLabel);
+          if (ex) {
+            ex.label = String(target.value || '').slice(0, 36);
+            saveData(store);
+          }
+        }
+      });
+
       // SAVE & RESTORE DATA
       function buildBackupJSON() {
         return JSON.stringify({
@@ -3870,7 +4536,8 @@
             actors: store.actors,
             ccs: store.ccs,
             categories: store.categories,
-            expenses: store.expenses
+            expenses: store.expenses,
+            manualSummary: ensureManualSummary()
           }
         }, null, 2);
       }
@@ -3971,7 +4638,28 @@
               categoryId: String(e.categoryId || ''),
               note: String(e.note || '').slice(0, 120),
               createdAt: Number(e.createdAt) || Date.now()
-            }))
+            })),
+            manualSummary: (() => {
+              const msSrc = src.manualSummary && typeof src.manualSummary === 'object' ? src.manualSummary : {};
+              const values = {};
+              if (msSrc.values && typeof msSrc.values === 'object') {
+                for (const [k, v] of Object.entries(msSrc.values)) {
+                  const n = Math.round(Number(v));
+                  if (Number.isFinite(n)) values[String(k)] = n;
+                }
+              }
+              const extras = Array.isArray(msSrc.extras)
+                ? msSrc.extras.filter(x => x && x.id && x.actorId).map(x => ({
+                    id: String(x.id),
+                    actorId: String(x.actorId),
+                    label: String(x.label || '').slice(0, 36),
+                    amount: (x.amount === null || x.amount === undefined || x.amount === '')
+                      ? null
+                      : (Number.isFinite(Number(x.amount)) ? Math.round(Number(x.amount)) : null)
+                  }))
+                : [];
+              return { values, extras };
+            })()
           };
 
           filterActor = '';
