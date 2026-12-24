@@ -900,6 +900,41 @@
       margin: 1.5rem 0;
     }
 
+    /* Clean ON/OFF Toggle Switch */
+    .toggle-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 46px;
+      height: 26px;
+      padding: 3px;
+      border-radius: 9999px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .toggle-switch.is-on {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .toggle-switch-knob {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+      transform: translateX(0);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toggle-switch.is-on .toggle-switch-knob {
+      transform: translateX(20px);
+    }
+
     /* Root HTML & System Bottom Navigation Safe-Area Sync */
     html {
       background-color: #ffffff;
@@ -1966,7 +2001,7 @@
           </div>
 
           <!-- Panel: Backup & Restore Data -->
-          <div id="settings-panel-backup" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div id="settings-panel-backup" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-bold">Save &amp; Restore</span>
               <button
@@ -1978,6 +2013,50 @@
                 Via Teks
               </button>
             </div>
+
+            <!-- Latest Backup Timestamp Info (Manual & Auto Save) -->
+            <div id="backup-last-saved-box" class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-3.5 py-2.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-[var(--muted-foreground)]" data-i18n="latestBackupLabel">Backup Terakhir</span>
+                <span id="backup-last-type-badge" class="hidden px-2 py-0.5 rounded-md text-[10px] font-bold"></span>
+              </div>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div id="backup-last-saved-time" class="text-xs font-bold tabular-nums text-[var(--foreground)]">Belum pernah dibackup</div>
+                <button
+                  id="btn-download-auto-backup"
+                  type="button"
+                  data-action="download-auto-backup"
+                  class="hidden text-[11px] font-semibold text-[var(--link)] hover:underline cursor-pointer"
+                  data-i18n="downloadAutoBackup"
+                >
+                  Unduh Auto-Backup
+                </button>
+              </div>
+            </div>
+
+            <!-- Auto Save Daily 00:00 Toggle -->
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-3.5 py-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold" data-i18n="autoBackupTitle">Auto Save Backup</span>
+                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">00:00</span>
+                </div>
+                <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5" data-i18n="autoBackupDesc">Otomatis 1 hari sekali pukul 00:00</p>
+                <p id="auto-backup-schedule-info" class="text-[11px] font-medium text-[var(--muted-foreground)] mt-1 tabular-nums"></p>
+              </div>
+              <button
+                id="btn-toggle-auto-backup"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="Auto Save Backup"
+                data-action="toggle-auto-backup"
+                class="toggle-switch"
+              >
+                <span class="toggle-switch-knob"></span>
+              </button>
+            </div>
+
             <div class="grid grid-cols-2 gap-2.5">
               <button
                 id="btn-save-data"
@@ -2258,6 +2337,7 @@
   <script>
     (function () {
       const STORAGE_KEY = 'betami_cc_cashflow_v1';
+      const AUTO_BACKUP_STORAGE_KEY = 'betami_cc_cashflow_autobackup_v1';
 
       const COLOR_PALETTE = [
         { token: 'var(--chart-1)', label: 'Biru' },
@@ -2579,6 +2659,21 @@
           backupPlaceholder: 'Tempel kode JSON backup di sini...',
           copyBackup: 'Salin Backup',
           restoreText: 'Restore Teks',
+          latestBackupLabel: 'Backup Terakhir',
+          neverBackedUp: 'Belum pernah dibackup',
+          backupTypeManual: 'Manual',
+          backupTypeAuto: 'Auto Save',
+          autoBackupTitle: 'Auto Save Backup',
+          autoBackupDesc: 'Otomatis 1 hari sekali pukul 00:00',
+          autoBackupOnStatus: 'Aktif · Jadwal berikutnya:',
+          autoBackupOffStatus: 'Nonaktif',
+          autoBackupMenuOn: 'Auto 00:00 ON',
+          autoBackupMenuOff: 'Auto 00:00 OFF',
+          downloadAutoBackup: 'Unduh Auto-Backup',
+          toastAutoBackupOn: 'Auto Save Backup (00:00) aktif',
+          toastAutoBackupOff: 'Auto Save Backup nonaktif',
+          toastAutoBackupSaved: 'Auto-save backup (00:00) tersimpan',
+          toastNoAutoBackup: 'Belum ada file auto-backup tersimpan',
           placeholderActor: 'Nama aktor',
           placeholderCC: 'Nama kartu / bank',
           placeholderCategory: 'Nama jenis pengeluaran',
@@ -2726,6 +2821,21 @@
           backupPlaceholder: 'Paste backup JSON here...',
           copyBackup: 'Copy Backup',
           restoreText: 'Restore Text',
+          latestBackupLabel: 'Latest Backup',
+          neverBackedUp: 'Never backed up',
+          backupTypeManual: 'Manual',
+          backupTypeAuto: 'Auto Save',
+          autoBackupTitle: 'Auto Save Backup',
+          autoBackupDesc: 'Automatically once daily at 00:00',
+          autoBackupOnStatus: 'Active · Next schedule:',
+          autoBackupOffStatus: 'Off',
+          autoBackupMenuOn: 'Auto 00:00 ON',
+          autoBackupMenuOff: 'Auto 00:00 OFF',
+          downloadAutoBackup: 'Download Auto-Backup',
+          toastAutoBackupOn: 'Auto Save Backup (00:00) enabled',
+          toastAutoBackupOff: 'Auto Save Backup disabled',
+          toastAutoBackupSaved: 'Daily auto-save backup (00:00) saved',
+          toastNoAutoBackup: 'No auto-backup file saved yet',
           placeholderActor: 'Actor name',
           placeholderCC: 'Card / bank name',
           placeholderCategory: 'Category name',
@@ -4113,7 +4223,10 @@
         if (elAct) elAct.textContent = `${store.actors.length} ${t('actorsUnit')}`;
         if (elCC) elCC.textContent = `${store.ccs.length} ${t('cardsUnit')}`;
         if (elCat) elCat.textContent = `${store.categories.length} ${t('categoriesUnit')}`;
-        if (elBak) elBak.textContent = `${store.expenses.length} ${t('transactionsUnit')}`;
+        if (elBak) {
+          const autoStatus = store.autoBackupEnabled ? t('autoBackupMenuOn') : t('autoBackupMenuOff');
+          elBak.textContent = `${store.expenses.length} ${t('transactionsUnit')} · ${autoStatus}`;
+        }
       }
 
       function renderSettings() {
@@ -4146,6 +4259,11 @@
 
         if (currentSettingsSection === 'sound') {
           renderSoundOptions();
+          return;
+        }
+
+        if (currentSettingsSection === 'backup') {
+          renderBackupSettingsUI();
           return;
         }
 
@@ -5773,6 +5891,12 @@
             renderSettings();
             break;
           }
+          case 'toggle-auto-backup':
+            toggleAutoBackup();
+            break;
+          case 'download-auto-backup':
+            downloadStoredAutoBackup();
+            break;
           case 'save-data-file':
             exportDataBackupFile();
             break;
@@ -6036,7 +6160,122 @@
         }
       });
 
-      // SAVE & RESTORE DATA
+      // SAVE & RESTORE DATA & DAILY AUTO-SAVE (00:00)
+      let autoBackupTimer = null;
+      let autoBackupInterval = null;
+
+      function formatBackupTimestamp(ts) {
+        if (!ts || !Number.isFinite(Number(ts))) return '';
+        const d = new Date(Number(ts));
+        if (Number.isNaN(d.getTime())) return '';
+        const months = normalizeLang(store.lang) === 'en' ? EN_MONTHS : ID_MONTHS;
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mon = months[d.getMonth()] || '';
+        const yyyy = d.getFullYear();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${dd} ${mon} ${yyyy}, ${hh}:${mm}`;
+      }
+
+      function getNextMidnightTimestamp(fromDate) {
+        const now = fromDate instanceof Date ? fromDate : new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0).getTime();
+      }
+
+      function getStoredAutoBackup() {
+        try {
+          const raw = localStorage.getItem(AUTO_BACKUP_STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.json === 'string' && parsed.json.trim()) {
+            return parsed;
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function saveStoredAutoBackup(jsonStr, dateKey, savedAt) {
+        try {
+          localStorage.setItem(AUTO_BACKUP_STORAGE_KEY, JSON.stringify({
+            dateKey: String(dateKey || toDateKey(new Date())),
+            savedAt: Number(savedAt) || Date.now(),
+            json: String(jsonStr || '')
+          }));
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function renderBackupSettingsUI() {
+        const toggleBtn = document.getElementById('btn-toggle-auto-backup');
+        const scheduleEl = document.getElementById('auto-backup-schedule-info');
+        const timeEl = document.getElementById('backup-last-saved-time');
+        const badgeEl = document.getElementById('backup-last-type-badge');
+        const dlAutoBtn = document.getElementById('btn-download-auto-backup');
+
+        const isOn = Boolean(store.autoBackupEnabled);
+        if (toggleBtn) {
+          toggleBtn.classList.toggle('is-on', isOn);
+          toggleBtn.setAttribute('aria-checked', isOn ? 'true' : 'false');
+        }
+
+        if (scheduleEl) {
+          if (isOn) {
+            scheduleEl.textContent = `${t('autoBackupOnStatus')} ${formatBackupTimestamp(getNextMidnightTimestamp())}`;
+          } else {
+            scheduleEl.textContent = t('autoBackupOffStatus');
+          }
+        }
+
+        const lastTs = Number(store.lastBackupAt) || 0;
+        const formatted = lastTs > 0 ? formatBackupTimestamp(lastTs) : '';
+        if (timeEl) {
+          timeEl.textContent = formatted || t('neverBackedUp');
+        }
+
+        if (badgeEl) {
+          if (formatted && (store.lastBackupType === 'auto' || store.lastBackupType === 'manual')) {
+            const isAuto = store.lastBackupType === 'auto';
+            badgeEl.textContent = isAuto ? t('backupTypeAuto') : t('backupTypeManual');
+            badgeEl.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold text-white';
+            badgeEl.style.background = isAuto ? 'var(--chart-2)' : 'var(--primary)';
+          } else {
+            badgeEl.className = 'hidden px-2 py-0.5 rounded-md text-[10px] font-bold';
+            badgeEl.textContent = '';
+          }
+        }
+
+        if (dlAutoBtn) {
+          dlAutoBtn.classList.toggle('hidden', !getStoredAutoBackup());
+        }
+      }
+
+      function recordBackupTimestamp(type, autoDateKey) {
+        const nowTs = Date.now();
+        store.lastBackupAt = nowTs;
+        store.lastBackupType = type === 'auto' ? 'auto' : 'manual';
+        if (type === 'auto' && autoDateKey) {
+          store.lastAutoBackupDateKey = String(autoDateKey);
+        }
+        saveData(store);
+        renderBackupSettingsUI();
+        updateSettingsMenuSummaries();
+        return nowTs;
+      }
+
+      function triggerJsonFileDownload(jsonStr, filename) {
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
       function buildBackupJSON() {
         return JSON.stringify({
           app: 'Betami Cashflow',
@@ -6050,6 +6289,10 @@
             soundEffect: normalizeSoundEffect(store.soundEffect),
             headerBg: normalizeHeaderBg(store.headerBg),
             fontSize: normalizeFontSize(store.fontSize),
+            autoBackupEnabled: Boolean(store.autoBackupEnabled),
+            lastBackupAt: Number(store.lastBackupAt) || null,
+            lastBackupType: store.lastBackupType === 'auto' || store.lastBackupType === 'manual' ? store.lastBackupType : null,
+            lastAutoBackupDateKey: store.lastAutoBackupDateKey ? String(store.lastAutoBackupDateKey) : null,
             actors: store.actors,
             ccs: store.ccs,
             categories: store.categories,
@@ -6066,21 +6309,131 @@
         if (ta) ta.value = json;
 
         try {
-          const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `betami-cashflow-backup-${toDateKey(new Date())}.json`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          triggerJsonFileDownload(json, `betami-cashflow-backup-${toDateKey(new Date())}.json`);
+          recordBackupTimestamp('manual');
           showToast(t('toastBackupSaved'));
         } catch (_) {
           const panel = document.getElementById('backup-text-panel');
           if (panel) panel.classList.remove('hidden');
           showToast(t('toastCopyBackupBelow'));
         }
+      }
+
+      function downloadStoredAutoBackup() {
+        const snap = getStoredAutoBackup();
+        if (!snap || !snap.json) {
+          showToast(t('toastNoAutoBackup'));
+          return;
+        }
+        try {
+          const dk = snap.dateKey || toDateKey(new Date(snap.savedAt || Date.now()));
+          triggerJsonFileDownload(snap.json, `betami-cashflow-autobackup-${dk}.json`);
+          showToast(t('toastBackupSaved'));
+        } catch (_) {
+          const ta = document.getElementById('backup-json-textarea');
+          const panel = document.getElementById('backup-text-panel');
+          if (ta) ta.value = snap.json;
+          if (panel) panel.classList.remove('hidden');
+          showToast(t('toastCopyBackupBelow'));
+        }
+      }
+
+      function runAutoBackupNow(dateKey) {
+        const targetKey = String(dateKey || toDateKey(new Date()));
+        const nowTs = Date.now();
+        store.lastBackupAt = nowTs;
+        store.lastBackupType = 'auto';
+        store.lastAutoBackupDateKey = targetKey;
+        saveData(store);
+
+        const json = buildBackupJSON();
+        saveStoredAutoBackup(json, targetKey, nowTs);
+
+        const ta = document.getElementById('backup-json-textarea');
+        if (ta) ta.value = json;
+
+        try {
+          triggerJsonFileDownload(json, `betami-cashflow-autobackup-${targetKey}.json`);
+        } catch (_) {}
+
+        renderBackupSettingsUI();
+        updateSettingsMenuSummaries();
+        showToast(t('toastAutoBackupSaved'));
+      }
+
+      function checkAndRunAutoBackup() {
+        if (!store.autoBackupEnabled) return false;
+        const todayKey = toDateKey(new Date());
+        if (!store.lastAutoBackupDateKey) {
+          store.lastAutoBackupDateKey = todayKey;
+          saveData(store);
+          renderBackupSettingsUI();
+          return false;
+        }
+        if (todayKey > String(store.lastAutoBackupDateKey)) {
+          runAutoBackupNow(todayKey);
+          return true;
+        }
+        return false;
+      }
+
+      function scheduleNextMidnightAutoBackup() {
+        if (autoBackupTimer) {
+          clearTimeout(autoBackupTimer);
+          autoBackupTimer = null;
+        }
+        if (!store.autoBackupEnabled) return;
+        const delayMs = Math.max(1000, getNextMidnightTimestamp() - Date.now() + 1000);
+        autoBackupTimer = setTimeout(() => {
+          autoBackupTimer = null;
+          checkAndRunAutoBackup();
+          scheduleNextMidnightAutoBackup();
+        }, Math.min(delayMs, 2147483000));
+      }
+
+      function toggleAutoBackup() {
+        const nextEnabled = !Boolean(store.autoBackupEnabled);
+        store.autoBackupEnabled = nextEnabled;
+        if (nextEnabled) {
+          store.lastAutoBackupDateKey = toDateKey(new Date());
+          saveData(store);
+          scheduleNextMidnightAutoBackup();
+          showToast(t('toastAutoBackupOn'));
+        } else {
+          if (autoBackupTimer) {
+            clearTimeout(autoBackupTimer);
+            autoBackupTimer = null;
+          }
+          saveData(store);
+          showToast(t('toastAutoBackupOff'));
+        }
+        renderBackupSettingsUI();
+        updateSettingsMenuSummaries();
+      }
+
+      function initAutoBackupScheduler() {
+        checkAndRunAutoBackup();
+        scheduleNextMidnightAutoBackup();
+        renderBackupSettingsUI();
+        updateSettingsMenuSummaries();
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            checkAndRunAutoBackup();
+            scheduleNextMidnightAutoBackup();
+            renderBackupSettingsUI();
+          }
+        });
+
+        window.addEventListener('focus', () => {
+          checkAndRunAutoBackup();
+          scheduleNextMidnightAutoBackup();
+        });
+
+        if (autoBackupInterval) clearInterval(autoBackupInterval);
+        autoBackupInterval = setInterval(() => {
+          checkAndRunAutoBackup();
+        }, 60000);
       }
 
       async function copyBackupText() {
@@ -6101,6 +6454,9 @@
             ta.setSelectionRange(0, json.length);
             copied = document.execCommand('copy');
           } catch (_) {}
+        }
+        if (copied) {
+          recordBackupTimestamp('manual');
         }
         showToast(copied ? t('toastBackupCopied') : t('toastSelectCopyBox'));
       }
@@ -6133,6 +6489,10 @@
             soundEffect: normalizeSoundEffect(src.soundEffect),
             headerBg: normalizeHeaderBg(src.headerBg),
             fontSize: normalizeFontSize(src.fontSize),
+            autoBackupEnabled: Boolean(src.autoBackupEnabled),
+            lastBackupAt: Number(src.lastBackupAt) || null,
+            lastBackupType: src.lastBackupType === 'auto' || src.lastBackupType === 'manual' ? src.lastBackupType : null,
+            lastAutoBackupDateKey: src.lastAutoBackupDateKey ? String(src.lastAutoBackupDateKey) : null,
             actors: src.actors.filter(a => a && a.id && a.name).map(a => ({
               id: String(a.id),
               name: String(a.name).slice(0, 40),
@@ -6194,7 +6554,9 @@
           applyHeaderBg(store.headerBg, false);
           applyFontSize(store.fontSize, false);
           applyLanguage(store.lang, false);
+          scheduleNextMidnightAutoBackup();
           renderSettings();
+          renderBackupSettingsUI();
           const ta = document.getElementById('backup-json-textarea');
           if (ta) ta.value = buildBackupJSON();
           showToast(`${t('toastRestoreSuccess')} (${store.expenses.length} ${t('transactionsUnit')})`);
@@ -6260,6 +6622,7 @@
       applyFontSize(store.fontSize || 'standar', false);
       applyLanguage(store.lang || 'id', false);
       switchView('dashboard');
+      initAutoBackupScheduler();
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
