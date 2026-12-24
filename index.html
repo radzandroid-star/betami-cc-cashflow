@@ -6,10 +6,9 @@
   <title>Betami Cashflow v1.0</title>
   <meta name="description" content="Betami Cashflow - Catatan pengeluaran kartu kredit harian." />
   <meta id="meta-theme-color" name="theme-color" content="#ffffff" />
-  <meta id="meta-color-scheme" name="color-scheme" content="light" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta id="meta-apple-status-bar" name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Betami Cashflow" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -878,53 +877,6 @@
       margin: 1.5rem 0;
     }
 
-    /* Root HTML & System Bottom Navigation Safe-Area Sync */
-    html {
-      background-color: #ffffff;
-      color-scheme: light;
-    }
-
-    html.theme-dark {
-      background-color: #0f172a;
-      color-scheme: dark;
-    }
-
-    body {
-      min-height: 100dvh;
-      background-color: var(--background);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    /* Elastic Overscroll Bounce Target */
-    .scroll-bounce-target {
-      will-change: transform;
-    }
-
-    .scroll-bounce-target.is-bouncing-out {
-      transition: transform 110ms cubic-bezier(0.22, 0.61, 0.36, 1);
-    }
-
-    .scroll-bounce-target.is-bouncing-back {
-      transition: transform 440ms cubic-bezier(0.22, 1.48, 0.36, 1);
-    }
-
-    /* System Bottom Navigation Bar Backdrop (matches selected White / Dark theme) */
-    .bottom-nav-backdrop {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: max(env(safe-area-inset-bottom, 0px), 1px);
-      background-color: var(--background);
-      z-index: 35;
-      pointer-events: none;
-      transition: background-color 180ms ease;
-    }
-
-    #fab-container {
-      bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-    }
-
     /* App Theme: White (Default) & Dark */
     body.theme-white {
       color-scheme: light;
@@ -976,7 +928,7 @@
   </style>
 </head>
 <body class="theme-white icon-theme-flat-clean bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div id="app" class="max-w-2xl mx-auto min-h-[100dvh] flex flex-col pb-28">
+  <div id="app" class="max-w-2xl mx-auto flex flex-col pb-28">
     <!-- Top Header -->
     <header id="app-header" class="app-header sticky top-0 z-30 px-4 sm:px-6 py-3">
       <div class="flex flex-col gap-2.5">
@@ -1052,7 +1004,7 @@
     </header>
 
     <!-- Main Content -->
-    <main id="main-scroll-bounce" class="scroll-bounce-target flex-1 px-4 sm:px-6 pt-4">
+    <main class="flex-1 px-4 sm:px-6 pt-4">
       <!-- DASHBOARD VIEW -->
       <section id="view-dashboard" class="space-y-4">
         <!-- Date Bar -->
@@ -2241,9 +2193,6 @@
     </div>
   </div>
 
-  <!-- System Bottom Navigation Safe-Area Backdrop -->
-  <div id="bottom-nav-backdrop" class="bottom-nav-backdrop" aria-hidden="true"></div>
-
   <!-- Toast -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-xs font-semibold shadow-lg"></div>
 
@@ -2943,27 +2892,9 @@
 
       function applyTheme(theme, persist) {
         const next = theme === 'dark' ? 'dark' : 'white';
-        const isDark = next === 'dark';
-        const themeBg = isDark ? '#0f172a' : '#ffffff';
-        const scheme = isDark ? 'dark' : 'light';
-
-        document.documentElement.classList.remove('theme-white', 'theme-dark');
-        document.documentElement.classList.add(isDark ? 'theme-dark' : 'theme-white');
-        document.documentElement.style.backgroundColor = themeBg;
-        document.documentElement.style.colorScheme = scheme;
-
         document.body.classList.remove('theme-white', 'theme-dark');
-        document.body.classList.add(isDark ? 'theme-dark' : 'theme-white');
-        document.body.style.backgroundColor = themeBg;
-
-        const metaScheme = document.getElementById('meta-color-scheme');
-        if (metaScheme) metaScheme.setAttribute('content', scheme);
-
-        const metaAppleStatus = document.getElementById('meta-apple-status-bar');
-        if (metaAppleStatus) metaAppleStatus.setAttribute('content', isDark ? 'black' : 'default');
-
-        const bottomNavBackdrop = document.getElementById('bottom-nav-backdrop');
-        if (bottomNavBackdrop) bottomNavBackdrop.style.backgroundColor = themeBg;
+        document.body.classList.add(next === 'dark' ? 'theme-dark' : 'theme-white');
+        document.documentElement.style.backgroundColor = next === 'dark' ? '#0f172a' : '#ffffff';
 
         const whiteBtn = document.getElementById('btn-theme-white');
         const darkBtn = document.getElementById('btn-theme-dark');
@@ -6236,219 +6167,6 @@
         if (e.key === 'ArrowRight') changeDate(1);
       });
 
-      function initScrollBounce() {
-        const mainEl = document.getElementById('main-scroll-bounce');
-        if (!mainEl) return;
-
-        let touching = false;
-        let startX = 0;
-        let startY = 0;
-        let prevY = 0;
-        let gestureAxis = null;
-        let edgeSide = null;
-        let edgeAnchorY = null;
-        let currentOffset = 0;
-        let bumpOutTimer = null;
-        let settleTimer = null;
-        let lastBumpAt = 0;
-        let lastScrollY = window.scrollY || window.pageYOffset || 0;
-        let lastScrollAt = performance.now();
-        let lastVelocity = 0;
-
-        function prefersReducedMotion() {
-          return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        }
-
-        function isOverlayModalOpen() {
-          const ids = ['delete-recap-modal', 'reset-actor-summary-modal', 'success-popup'];
-          for (let i = 0; i < ids.length; i += 1) {
-            const el = document.getElementById(ids[i]);
-            if (el && el.classList.contains('is-open')) return true;
-          }
-          return false;
-        }
-
-        function getMaxScroll() {
-          return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        }
-
-        function clearBounceTimers() {
-          if (bumpOutTimer) {
-            clearTimeout(bumpOutTimer);
-            bumpOutTimer = null;
-          }
-          if (settleTimer) {
-            clearTimeout(settleTimer);
-            settleTimer = null;
-          }
-        }
-
-        function applyOffset(px) {
-          mainEl.classList.remove('is-bouncing-out', 'is-bouncing-back');
-          currentOffset = px;
-          mainEl.style.transform = px === 0 ? '' : `translate3d(0, ${px.toFixed(1)}px, 0)`;
-        }
-
-        function springBack() {
-          clearBounceTimers();
-          if (Math.abs(currentOffset) < 0.5) {
-            applyOffset(0);
-            return;
-          }
-          mainEl.classList.remove('is-bouncing-out');
-          mainEl.classList.add('is-bouncing-back');
-          currentOffset = 0;
-          mainEl.style.transform = 'translate3d(0, 0, 0)';
-          settleTimer = setTimeout(() => {
-            mainEl.classList.remove('is-bouncing-back');
-            mainEl.style.transform = '';
-            settleTimer = null;
-          }, 460);
-        }
-
-        function triggerEdgeBump(signedPx) {
-          const now = performance.now();
-          if (now - lastBumpAt < 240) return;
-          lastBumpAt = now;
-          clearBounceTimers();
-          const clamped = Math.max(-28, Math.min(28, signedPx));
-          mainEl.classList.remove('is-bouncing-back');
-          mainEl.classList.add('is-bouncing-out');
-          currentOffset = clamped;
-          mainEl.style.transform = `translate3d(0, ${clamped.toFixed(1)}px, 0)`;
-          bumpOutTimer = setTimeout(() => {
-            bumpOutTimer = null;
-            springBack();
-          }, 115);
-        }
-
-        window.addEventListener('touchstart', (e) => {
-          if (!e.touches || e.touches.length !== 1) return;
-          if (isOverlayModalOpen() || prefersReducedMotion()) return;
-          const tag = e.target && e.target.tagName;
-          if (tag === 'SELECT' || tag === 'TEXTAREA') return;
-
-          const t = e.touches[0];
-          touching = true;
-          startX = t.clientX;
-          startY = t.clientY;
-          prevY = t.clientY;
-          gestureAxis = null;
-          edgeSide = null;
-          edgeAnchorY = null;
-
-          if (bumpOutTimer || settleTimer || currentOffset !== 0) {
-            clearBounceTimers();
-            applyOffset(0);
-          }
-        }, { passive: true });
-
-        window.addEventListener('touchmove', (e) => {
-          if (!touching || !e.touches || e.touches.length !== 1) return;
-          if (isOverlayModalOpen() || prefersReducedMotion()) return;
-
-          const t = e.touches[0];
-          const dx = t.clientX - startX;
-          const dy = t.clientY - startY;
-          const lastY = prevY;
-          const stepY = t.clientY - lastY;
-          prevY = t.clientY;
-
-          if (!gestureAxis && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
-            gestureAxis = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'x' : 'y';
-          }
-          if (gestureAxis === 'x') return;
-
-          const scrollY = window.scrollY || window.pageYOffset || 0;
-          const maxScroll = getMaxScroll();
-          const atTop = scrollY <= 1;
-          const atBottom = scrollY >= maxScroll - 2;
-
-          if (!edgeSide) {
-            if (atTop && stepY > 0 && dy > 2) {
-              edgeSide = 'top';
-              edgeAnchorY = lastY;
-            } else if (atBottom && stepY < 0 && dy < -2) {
-              edgeSide = 'bottom';
-              edgeAnchorY = lastY;
-            }
-          }
-
-          if (edgeSide === 'top') {
-            const pull = t.clientY - edgeAnchorY;
-            if (pull > 0 && atTop) {
-              const damped = Math.min(58, Math.pow(pull, 0.74) * 1.65);
-              applyOffset(damped);
-            } else {
-              edgeSide = null;
-              edgeAnchorY = null;
-              if (currentOffset !== 0) applyOffset(0);
-            }
-          } else if (edgeSide === 'bottom') {
-            const pull = edgeAnchorY - t.clientY;
-            if (pull > 0 && atBottom) {
-              const damped = Math.min(58, Math.pow(pull, 0.74) * 1.65);
-              applyOffset(-damped);
-            } else {
-              edgeSide = null;
-              edgeAnchorY = null;
-              if (currentOffset !== 0) applyOffset(0);
-            }
-          }
-        }, { passive: true });
-
-        function endTouchBounce() {
-          if (!touching) return;
-          touching = false;
-          edgeSide = null;
-          edgeAnchorY = null;
-          gestureAxis = null;
-          if (currentOffset !== 0) {
-            springBack();
-          }
-        }
-
-        window.addEventListener('touchend', endTouchBounce, { passive: true });
-        window.addEventListener('touchcancel', endTouchBounce, { passive: true });
-
-        window.addEventListener('scroll', () => {
-          const now = performance.now();
-          const y = window.scrollY || window.pageYOffset || 0;
-          const maxScroll = getMaxScroll();
-          const dt = Math.max(8, now - lastScrollAt);
-          const delta = y - lastScrollY;
-          const vel = delta / dt;
-
-          const isProgrammaticJump = Math.abs(delta) > window.innerHeight * 0.9;
-          if (!touching && !isProgrammaticJump && !isOverlayModalOpen() && !prefersReducedMotion()) {
-            if (y <= 0 && lastScrollY > 2 && (vel < -0.3 || lastVelocity < -0.35)) {
-              const speed = Math.max(Math.abs(vel), Math.abs(lastVelocity));
-              triggerEdgeBump(Math.min(26, Math.max(11, speed * 11)));
-            } else if (maxScroll > 12 && y >= maxScroll - 1 && lastScrollY < maxScroll - 2 && (vel > 0.3 || lastVelocity > 0.35)) {
-              const speed = Math.max(Math.abs(vel), Math.abs(lastVelocity));
-              triggerEdgeBump(-Math.min(26, Math.max(11, speed * 11)));
-            }
-          }
-
-          lastScrollY = y;
-          lastScrollAt = now;
-          lastVelocity = vel;
-        }, { passive: true });
-
-        window.addEventListener('wheel', (e) => {
-          if (isOverlayModalOpen() || prefersReducedMotion()) return;
-          if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-
-          const y = window.scrollY || window.pageYOffset || 0;
-          const maxScroll = getMaxScroll();
-          if (y <= 1 && e.deltaY < -6) {
-            triggerEdgeBump(Math.min(22, Math.max(10, Math.abs(e.deltaY) * 0.22)));
-          } else if (y >= maxScroll - 2 && e.deltaY > 6) {
-            triggerEdgeBump(-Math.min(22, Math.max(10, Math.abs(e.deltaY) * 0.22)));
-          }
-        }, { passive: true });
-      }
-
       if (!store.iconThemeMigratedV2) {
         if (!store.iconTheme || store.iconTheme === 'flat-theme') {
           store.iconTheme = 'flat-clean';
@@ -6465,7 +6183,6 @@
       applyFontSize(store.fontSize || 'standar', false);
       applyLanguage(store.lang || 'id', false);
       switchView('dashboard');
-      initScrollBounce();
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
