@@ -6,9 +6,10 @@
   <title>Betami Cashflow v1.0</title>
   <meta name="description" content="Betami Cashflow - Catatan pengeluaran kartu kredit harian." />
   <meta id="meta-theme-color" name="theme-color" content="#ffffff" />
+  <meta id="meta-color-scheme" name="color-scheme" content="light" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta id="meta-apple-status-bar" name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Betami Cashflow" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -877,6 +878,40 @@
       margin: 1.5rem 0;
     }
 
+    /* Root HTML & System Bottom Navigation Safe-Area Sync */
+    html {
+      background-color: #ffffff;
+      color-scheme: light;
+    }
+
+    html.theme-dark {
+      background-color: #0f172a;
+      color-scheme: dark;
+    }
+
+    body {
+      min-height: 100dvh;
+      background-color: var(--background);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* System Bottom Navigation Bar Backdrop (matches selected White / Dark theme) */
+    .bottom-nav-backdrop {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: max(env(safe-area-inset-bottom, 0px), 1px);
+      background-color: var(--background);
+      z-index: 35;
+      pointer-events: none;
+      transition: background-color 180ms ease;
+    }
+
+    #fab-container {
+      bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    }
+
     /* App Theme: White (Default) & Dark */
     body.theme-white {
       color-scheme: light;
@@ -928,7 +963,7 @@
   </style>
 </head>
 <body class="theme-white icon-theme-flat-clean bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div id="app" class="max-w-2xl mx-auto flex flex-col pb-28">
+  <div id="app" class="max-w-2xl mx-auto min-h-[100dvh] flex flex-col pb-28">
     <!-- Top Header -->
     <header id="app-header" class="app-header sticky top-0 z-30 px-4 sm:px-6 py-3">
       <div class="flex flex-col gap-2.5">
@@ -2193,6 +2228,9 @@
     </div>
   </div>
 
+  <!-- System Bottom Navigation Safe-Area Backdrop -->
+  <div id="bottom-nav-backdrop" class="bottom-nav-backdrop" aria-hidden="true"></div>
+
   <!-- Toast -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-xs font-semibold shadow-lg"></div>
 
@@ -2892,9 +2930,27 @@
 
       function applyTheme(theme, persist) {
         const next = theme === 'dark' ? 'dark' : 'white';
+        const isDark = next === 'dark';
+        const themeBg = isDark ? '#0f172a' : '#ffffff';
+        const scheme = isDark ? 'dark' : 'light';
+
+        document.documentElement.classList.remove('theme-white', 'theme-dark');
+        document.documentElement.classList.add(isDark ? 'theme-dark' : 'theme-white');
+        document.documentElement.style.backgroundColor = themeBg;
+        document.documentElement.style.colorScheme = scheme;
+
         document.body.classList.remove('theme-white', 'theme-dark');
-        document.body.classList.add(next === 'dark' ? 'theme-dark' : 'theme-white');
-        document.documentElement.style.backgroundColor = next === 'dark' ? '#0f172a' : '#ffffff';
+        document.body.classList.add(isDark ? 'theme-dark' : 'theme-white');
+        document.body.style.backgroundColor = themeBg;
+
+        const metaScheme = document.getElementById('meta-color-scheme');
+        if (metaScheme) metaScheme.setAttribute('content', scheme);
+
+        const metaAppleStatus = document.getElementById('meta-apple-status-bar');
+        if (metaAppleStatus) metaAppleStatus.setAttribute('content', isDark ? 'black' : 'default');
+
+        const bottomNavBackdrop = document.getElementById('bottom-nav-backdrop');
+        if (bottomNavBackdrop) bottomNavBackdrop.style.backgroundColor = themeBg;
 
         const whiteBtn = document.getElementById('btn-theme-white');
         const darkBtn = document.getElementById('btn-theme-dark');
