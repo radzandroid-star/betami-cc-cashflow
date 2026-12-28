@@ -1063,6 +1063,46 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     }
 
+    /* Live TODAY Indicator with Blinking Red Dot */
+    @keyframes todayDotBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.12; transform: scale(0.75); }
+    }
+
+    .today-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .today-live-text {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #000000;
+      line-height: 1;
+    }
+
+    body.theme-dark .today-live-text {
+      color: #f8fafc;
+    }
+
+    .today-live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background-color: #ef4444;
+      flex-shrink: 0;
+      animation: todayDotBlink 1.3s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .today-live-dot {
+        animation: none;
+      }
+    }
+
     /* Clean ON/OFF Toggle Switch */
     .toggle-switch {
       position: relative;
@@ -4029,7 +4069,6 @@
 
         const todayKey = toDateKey(new Date());
         const isToday = dateKey === todayKey;
-        const todayIconSrc = 'data:image/png;base64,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';
 
         return `
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5">
@@ -4040,7 +4079,7 @@
                   ${esc(formatFullDate(dateKey))}
                 </span>
               </div>
-              ${isToday ? `<img src="${todayIconSrc}" alt="Today" width="32" height="32" class="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0" decoding="async" />` : ''}
+              ${isToday ? `<span class="today-live-badge"><span class="today-live-text">TODAY</span><span class="today-live-dot" aria-hidden="true"></span></span>` : ''}
             </div>
             <div class="flex items-baseline justify-between gap-3">
               <p class="text-xs sm:text-sm font-medium text-[var(--muted-foreground)] shrink-0">${esc(t('totalExpenses'))}</p>
