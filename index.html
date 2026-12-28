@@ -2097,7 +2097,7 @@
               </div>
               <div class="pt-1.5">
                 <div class="text-[11px] font-semibold text-[var(--muted-foreground)] mb-2" data-i18n="headerCustomChar">Custom Background Karakter (Senada Warna Tema)</div>
-                <div id="header-pokemon-grid" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
+                <div id="header-pokemon-grid" class="space-y-2.5"></div>
               </div>
             </div>
 
@@ -2141,10 +2141,10 @@
             </div>
           </div>
 
-          <!-- Panel: Theme Icon (Default + 5 Pokémon Characters) -->
+          <!-- Panel: Theme Icon (Default + Grouped Pokémon & One Piece Characters) -->
           <div id="settings-panel-theme-icon" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5">
             <p class="text-xs font-medium text-[var(--muted-foreground)]" data-i18n="themeIconSelectHint">Pilih karakter untuk background header, warna tema senada, dan karakter di atas tombol Catat Pengeluaran.</p>
-            <div id="theme-icon-options-grid" class="grid grid-cols-2 gap-2.5"></div>
+            <div id="theme-icon-options-grid" class="space-y-4"></div>
           </div>
 
           <!-- Panel: Sound Effect (10 Options) -->
@@ -3512,27 +3512,43 @@
         pawsEl.classList.remove('hidden');
       }
 
+      const THEME_ICON_GROUPS = [
+        { id: 'pokemon',  label: 'Pokémon',   gridCols: 'grid-cols-5',           ids: ['pikachu', 'charmander', 'squirtle', 'psyduck', 'snorlax'] },
+        { id: 'onepiece', label: 'One Piece', gridCols: 'grid-cols-3 sm:grid-cols-6', ids: ['luffy', 'chopper', 'shirahoshi', 'brook', 'zoro', 'sanji'] }
+      ];
+
       function renderHeaderPokemonSwatches() {
         const grid = document.getElementById('header-pokemon-grid');
         if (!grid) return;
         const activeBg = normalizeHeaderBg(store.headerBg);
-        grid.innerHTML = POKEMON_ORDER.map(pid => {
-          const cfg = POKEMON_THEMES[pid];
-          const bgKey = 'poke_' + pid;
-          const isActive = activeBg === bgKey;
-          return `
-            <button
-              type="button"
-              data-action="set-header-bg"
-              data-header-bg="${bgKey}"
-              aria-label="Header ${cfg.name}"
-              class="header-poke-swatch ${isActive ? 'is-active' : ''}"
-            >
-              <img src="${cfg.fullSrc}" alt="" class="w-8 h-8 object-contain" decoding="async" />
-              <span class="text-[10px] font-bold truncate max-w-full leading-tight">${cfg.name}</span>
-            </button>
-          `;
-        }).join('');
+        grid.innerHTML = THEME_ICON_GROUPS.map(group => `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-[var(--foreground)]">${esc(group.label)}</span>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">${group.ids.length}</span>
+            </div>
+            <div class="grid ${group.gridCols} gap-1.5">
+              ${group.ids.map(pid => {
+                const cfg = POKEMON_THEMES[pid];
+                if (!cfg) return '';
+                const bgKey = 'poke_' + pid;
+                const isActive = activeBg === bgKey;
+                return `
+                  <button
+                    type="button"
+                    data-action="set-header-bg"
+                    data-header-bg="${bgKey}"
+                    aria-label="Header ${cfg.name}"
+                    class="header-poke-swatch ${isActive ? 'is-active' : ''}"
+                  >
+                    <img src="${cfg.fullSrc}" alt="" class="w-8 h-8 object-contain" decoding="async" />
+                    <span class="text-[10px] font-bold truncate max-w-full leading-tight">${cfg.name}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
       }
 
       function renderThemeIconOptions() {
@@ -3546,46 +3562,63 @@
             type="button"
             data-action="set-theme-icon"
             data-theme-icon="default"
-            class="theme-icon-card ${active === 'default' ? 'is-active' : ''} rounded-2xl border p-3 flex flex-col items-center text-center gap-2 cursor-pointer relative"
+            class="theme-icon-card ${active === 'default' ? 'is-active' : ''} w-full rounded-2xl border px-3.5 py-3 flex items-center justify-between gap-3 text-left cursor-pointer"
           >
-            ${active === 'default' ? '<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[var(--primary)] text-white flex items-center justify-center"><svg class="duo-icon w-3 h-3" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4.5 12.5 9.5 17.5 19.5 7"/></svg></span>' : ''}
-            <div class="w-16 h-16 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center p-2">
-              <img src="${DEFAULT_BRAND_ICON_SRC}" alt="" class="h-12 w-auto object-contain" decoding="async" />
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center p-1.5 shrink-0">
+                <img src="${DEFAULT_BRAND_ICON_SRC}" alt="" class="h-9 w-auto object-contain" decoding="async" />
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold truncate">Default</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] truncate mt-0.5">${esc(t('themeIconDefaultDesc'))}</div>
+              </div>
             </div>
-            <div class="min-w-0 w-full">
-              <div class="text-xs font-extrabold truncate">Default</div>
-              <div class="text-[10px] text-[var(--muted-foreground)] truncate mt-0.5">${esc(t('themeIconDefaultDesc'))}</div>
-            </div>
+            ${active === 'default' ? '<span class="w-5 h-5 rounded-full bg-[var(--primary)] text-white flex items-center justify-center shrink-0"><svg class="duo-icon w-3 h-3" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4.5 12.5 9.5 17.5 19.5 7"/></svg></span>' : ''}
           </button>
         `;
 
-        const pokeCards = POKEMON_ORDER.map(pid => {
-          const cfg = POKEMON_THEMES[pid];
-          const isActive = active === pid;
-          const colorName = isEn ? cfg.colorEn : cfg.colorId;
-          return `
-            <button
-              type="button"
-              data-action="set-theme-icon"
-              data-theme-icon="${pid}"
-              class="theme-icon-card ${isActive ? 'is-active' : ''} rounded-2xl border p-3 flex flex-col items-center text-center gap-2 cursor-pointer relative"
-            >
-              ${isActive ? '<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[var(--primary)] text-white flex items-center justify-center"><svg class="duo-icon w-3 h-3" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4.5 12.5 9.5 17.5 19.5 7"/></svg></span>' : ''}
-              <div class="w-16 h-16 rounded-2xl border flex items-center justify-center p-1.5" style="background:${cfg.headerBgLight};border-color:${cfg.headerBorderLight};">
-                <img src="${cfg.fullSrc}" alt="" class="h-13 w-auto object-contain" style="height:3.25rem;" decoding="async" />
-              </div>
-              <div class="min-w-0 w-full">
-                <div class="text-xs font-extrabold truncate">${cfg.name}</div>
-                <div class="inline-flex items-center justify-center gap-1 text-[10px] text-[var(--muted-foreground)] mt-0.5">
-                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${cfg.textAccentLight};"></span>
-                  <span class="truncate">${colorName}</span>
+        const groupSections = THEME_ICON_GROUPS.map(group => {
+          const cardsHTML = group.ids.map(pid => {
+            const cfg = POKEMON_THEMES[pid];
+            if (!cfg) return '';
+            const isActive = active === pid;
+            const colorName = isEn ? cfg.colorEn : cfg.colorId;
+            return `
+              <button
+                type="button"
+                data-action="set-theme-icon"
+                data-theme-icon="${pid}"
+                class="theme-icon-card ${isActive ? 'is-active' : ''} rounded-2xl border p-3 flex flex-col items-center text-center gap-2 cursor-pointer relative"
+              >
+                ${isActive ? '<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[var(--primary)] text-white flex items-center justify-center"><svg class="duo-icon w-3 h-3" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4.5 12.5 9.5 17.5 19.5 7"/></svg></span>' : ''}
+                <div class="w-16 h-16 rounded-2xl border flex items-center justify-center p-1.5" style="background:${cfg.headerBgLight};border-color:${cfg.headerBorderLight};">
+                  <img src="${cfg.fullSrc}" alt="" class="h-13 w-auto object-contain" style="height:3.25rem;" decoding="async" />
                 </div>
+                <div class="min-w-0 w-full">
+                  <div class="text-xs font-extrabold truncate">${cfg.name}</div>
+                  <div class="inline-flex items-center justify-center gap-1 text-[10px] text-[var(--muted-foreground)] mt-0.5">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${cfg.textAccentLight};"></span>
+                    <span class="truncate">${colorName}</span>
+                  </div>
+                </div>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div class="pt-3 border-t border-[var(--card-border)] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold tracking-tight text-[var(--foreground)]">${esc(group.label)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">${group.ids.length}</span>
               </div>
-            </button>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${cardsHTML}
+              </div>
+            </div>
           `;
         }).join('');
 
-        grid.innerHTML = defaultCard + pokeCards;
+        grid.innerHTML = defaultCard + groupSections;
       }
 
       function applyThemeIcon(key, persist, syncAll) {
