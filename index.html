@@ -1138,6 +1138,261 @@
       transform: translateX(20px);
     }
 
+    /* UI Style Option Cards (Classic vs Fluid Modern) */
+    .ui-style-card {
+      background: var(--content);
+      border-color: var(--border);
+      transition: border-color 180ms ease, background-color 180ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+    }
+
+    .ui-style-card:active {
+      transform: scale(0.97);
+    }
+
+    .ui-style-card.is-active {
+      background: var(--background);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1.5px var(--primary);
+    }
+
+    .modern-swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px 5px 6px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 160ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, background-color 160ms ease;
+    }
+
+    .modern-swatch-btn:active {
+      transform: scale(0.95);
+    }
+
+    .modern-swatch-btn.is-active {
+      background: var(--background);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1.5px var(--primary);
+    }
+
+    .modern-swatch-orb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    /* =====================================================================
+       FLUID MODERN UI MODE (2026 Translucent Mesh, Squircle Cards & Spring Motion)
+       ===================================================================== */
+    @keyframes fluidViewRise {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    body.ui-fluid.theme-white {
+      --background: #f5f7fc;
+      --card: rgba(255, 255, 255, 0.88);
+      --content: rgba(241, 245, 249, 0.84);
+      --border: rgba(15, 23, 42, 0.08);
+      --card-border: rgba(15, 23, 42, 0.07);
+      --secondary: rgba(226, 232, 240, 0.88);
+    }
+
+    body.ui-fluid.theme-dark {
+      --background: #090d16;
+      --card: rgba(22, 30, 48, 0.78);
+      --content: rgba(15, 23, 42, 0.72);
+      --border: rgba(255, 255, 255, 0.1);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --secondary: rgba(51, 65, 85, 0.72);
+    }
+
+    body.ui-fluid {
+      background-image:
+        radial-gradient(92% 46% at 8% -4%, color-mix(in srgb, var(--primary) 13%, transparent) 0%, transparent 62%),
+        radial-gradient(78% 42% at 96% 18%, color-mix(in srgb, var(--primary-end, var(--link)) 11%, transparent) 0%, transparent 60%),
+        radial-gradient(75% 44% at 50% 102%, color-mix(in srgb, var(--primary) 8%, transparent) 0%, transparent 62%);
+      background-attachment: fixed;
+    }
+
+    body.ui-fluid.theme-dark {
+      background-image:
+        radial-gradient(92% 46% at 8% -4%, color-mix(in srgb, var(--primary) 22%, transparent) 0%, transparent 62%),
+        radial-gradient(78% 42% at 96% 18%, color-mix(in srgb, var(--primary-end, var(--link)) 18%, transparent) 0%, transparent 60%),
+        radial-gradient(75% 44% at 50% 102%, color-mix(in srgb, var(--primary) 14%, transparent) 0%, transparent 62%);
+    }
+
+    /* Translucent Frosted Sticky Header */
+    body.ui-fluid .app-header:not(.header-colored):not(.header-pokemon) {
+      background: rgba(245, 247, 252, 0.78);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      box-shadow: 0 4px 24px -12px rgba(15, 23, 42, 0.1);
+    }
+
+    body.ui-fluid.theme-dark .app-header:not(.header-colored):not(.header-pokemon) {
+      background: rgba(9, 13, 22, 0.76);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 24px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Fluid Floating Pill Navigation Bar */
+    body.ui-fluid .app-header .header-nav {
+      border-radius: 9999px;
+      padding: 4px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 4px 16px -6px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+    }
+
+    body.ui-fluid.theme-dark .app-header .header-nav {
+      background: rgba(22, 30, 48, 0.72);
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 6px 18px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    body.ui-fluid .nav-tab-btn {
+      border-radius: 9999px;
+      transition: background 240ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+    }
+
+    body.ui-fluid .nav-tab-btn:active {
+      transform: scale(0.95);
+    }
+
+    body.ui-fluid:not(.icon-theme-flat-multicolor) .nav-tab-btn.is-active {
+      background-image: linear-gradient(135deg, var(--primary) 0%, var(--primary-end, var(--link)) 100%);
+      box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--primary) 62%, transparent);
+    }
+
+    /* Fluid Squircle Frosted Cards & Elevation */
+    body.ui-fluid main section > div.rounded-2xl,
+    body.ui-fluid #day-slide-viewport > div.rounded-2xl,
+    body.ui-fluid #day-slide-viewport article.rounded-2xl,
+    body.ui-fluid #settings-menu > button.rounded-2xl,
+    body.ui-fluid #settings-subview > div.rounded-2xl,
+    body.ui-fluid #view-report .rounded-2xl {
+      border-radius: 24px;
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        0 10px 30px -14px rgba(15, 23, 42, 0.1),
+        0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 180ms ease, background-color 180ms ease;
+    }
+
+    body.ui-fluid.theme-dark main section > div.rounded-2xl,
+    body.ui-fluid.theme-dark #day-slide-viewport > div.rounded-2xl,
+    body.ui-fluid.theme-dark #day-slide-viewport article.rounded-2xl,
+    body.ui-fluid.theme-dark #settings-menu > button.rounded-2xl,
+    body.ui-fluid.theme-dark #settings-subview > div.rounded-2xl,
+    body.ui-fluid.theme-dark #view-report .rounded-2xl {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 12px 32px -14px rgba(0, 0, 0, 0.52);
+    }
+
+    body.ui-fluid #settings-menu > button.rounded-2xl:active,
+    body.ui-fluid #day-slide-viewport article.rounded-2xl:active {
+      transform: scale(0.985);
+    }
+
+    /* Fluid Date Bar Pill Buttons */
+    body.ui-fluid #date-bar {
+      border-radius: 22px;
+      padding: 6px;
+    }
+
+    body.ui-fluid #date-bar > button,
+    body.ui-fluid #date-bar > label {
+      border-radius: 16px;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+    }
+
+    /* Fluid Gradient Primary Action Buttons & Add Expense FAB */
+    body.ui-fluid .fab-btn {
+      background-image: linear-gradient(135deg, var(--primary) 0%, var(--primary-end, var(--link)) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.42),
+        0 14px 30px -8px color-mix(in srgb, var(--primary) 58%, transparent),
+        0 4px 10px -2px rgba(15, 23, 42, 0.18);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, filter 180ms ease;
+    }
+
+    body.ui-fluid .fab-btn:active {
+      transform: scale(0.94);
+    }
+
+    body.ui-fluid .chip-btn {
+      border-radius: 14px;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    body.ui-fluid .chip-btn:active {
+      transform: scale(0.95);
+    }
+
+    body.ui-fluid .chip-btn.is-active {
+      background-image: linear-gradient(135deg, var(--primary) 0%, var(--primary-end, var(--link)) 100%);
+      box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--primary) 55%, transparent);
+    }
+
+    body.ui-fluid .modal-dialog {
+      border-radius: 28px;
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        0 24px 56px -16px rgba(15, 23, 42, 0.24);
+    }
+
+    body.ui-fluid.theme-dark .modal-dialog {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 24px 56px -14px rgba(0, 0, 0, 0.65);
+    }
+
+    body.ui-fluid .weekly-bar-fill {
+      border-radius: 9999px 9999px 6px 6px;
+    }
+
+    /* Smooth View Reveal in Fluid Mode */
+    body.ui-fluid #view-dashboard:not(.hidden),
+    body.ui-fluid #view-report:not(.hidden),
+    body.ui-fluid #view-settings:not(.hidden) {
+      animation: fluidViewRise 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body.ui-fluid #view-dashboard:not(.hidden),
+      body.ui-fluid #view-report:not(.hidden),
+      body.ui-fluid #view-settings:not(.hidden) {
+        animation: none;
+      }
+    }
+
     /* Root HTML & System Bottom Navigation Safe-Area Sync */
     html {
       background-color: #ffffff;
@@ -1981,6 +2236,65 @@
               </div>
             </div>
 
+            <!-- UI Style: Classic vs Fluid Modern -->
+            <div class="pt-3.5 border-t border-[var(--card-border)] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold" data-i18n="uiStyleLabel">Gaya Tampilan</span>
+                <span id="ui-style-label" class="text-xs font-medium text-[var(--muted-foreground)]">Classic</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  data-action="set-ui-style"
+                  data-ui-style="classic"
+                  class="ui-style-card is-active rounded-2xl border p-3 text-left flex flex-col gap-2 cursor-pointer relative"
+                >
+                  <div class="flex items-center justify-between gap-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-[var(--primary)]">
+                      <svg class="duo-icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect class="ico-fill" x="3.5" y="4.5" width="17" height="15"/>
+                        <rect x="3.5" y="4.5" width="17" height="15"/>
+                        <line x1="3.5" y1="9.5" x2="20.5" y2="9.5"/>
+                      </svg>
+                    </span>
+                    <svg class="ui-style-check duo-icon w-4 h-4 shrink-0 text-[var(--primary)]" viewBox="0 0 24 24" aria-hidden="true">
+                      <polyline points="4.5 12.5 9.5 17.5 19.5 7"></polyline>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold truncate" data-i18n="uiStyleClassic">Classic Clean</div>
+                    <div class="text-[10px] text-[var(--muted-foreground)] leading-snug mt-0.5" data-i18n="uiStyleClassicDesc">Tampilan flat bersih &amp; tajam</div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  data-action="set-ui-style"
+                  data-ui-style="fluid"
+                  class="ui-style-card rounded-2xl border p-3 text-left flex flex-col gap-2 cursor-pointer relative"
+                >
+                  <div class="flex items-center justify-between gap-1.5">
+                    <span class="w-8 h-8 rounded-full flex items-center justify-center text-white" style="background:linear-gradient(135deg,#4f46e5 0%,#06b6d4 100%);">
+                      <svg class="duo-icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                        <path class="ico-fill" d="M12 3 L14.5 9.5 L21 12 L14.5 14.5 L12 21 L9.5 14.5 L3 12 L9.5 9.5 Z"/>
+                        <path d="M12 3 L14.5 9.5 L21 12 L14.5 14.5 L12 21 L9.5 14.5 L3 12 L9.5 9.5 Z"/>
+                      </svg>
+                    </span>
+                    <span class="flex items-center gap-1">
+                      <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold text-white" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);">MODERN</span>
+                      <svg class="ui-style-check hidden duo-icon w-4 h-4 shrink-0 text-[var(--primary)]" viewBox="0 0 24 24" aria-hidden="true">
+                        <polyline points="4.5 12.5 9.5 17.5 19.5 7"></polyline>
+                      </svg>
+                    </span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold truncate" data-i18n="uiStyleFluid">Fluid Modern</div>
+                    <div class="text-[10px] text-[var(--muted-foreground)] leading-snug mt-0.5" data-i18n="uiStyleFluidDesc">Kaca halus, gradien &amp; gerak fluid</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
             <div class="pt-3.5 border-t border-[var(--card-border)] space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-bold" data-i18n="themeColor">Warna Tema</span>
@@ -1997,6 +2311,35 @@
                 <button type="button" data-action="set-accent-color" data-color="yellow" aria-label="Yellow" class="theme-swatch-btn" style="background:#eab308"></button>
                 <button type="button" data-action="set-accent-color" data-color="orange" aria-label="Orange" class="theme-swatch-btn" style="background:#ea580c"></button>
                 <button type="button" data-action="set-accent-color" data-color="slate" aria-label="Black" class="theme-swatch-btn" style="background:#0f172a"></button>
+              </div>
+              <div class="pt-1.5">
+                <div class="text-[11px] font-semibold text-[var(--muted-foreground)] mb-2" data-i18n="modernColorsLabel">Warna Modern</div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" data-action="set-accent-color" data-color="indigo" class="modern-swatch-btn">
+                    <span class="modern-swatch-orb" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)"></span>
+                    <span>Aurora Indigo</span>
+                  </button>
+                  <button type="button" data-action="set-accent-color" data-color="emerald" class="modern-swatch-btn">
+                    <span class="modern-swatch-orb" style="background:linear-gradient(135deg,#059669,#0d9488)"></span>
+                    <span>Mint Emerald</span>
+                  </button>
+                  <button type="button" data-action="set-accent-color" data-color="coral" class="modern-swatch-btn">
+                    <span class="modern-swatch-orb" style="background:linear-gradient(135deg,#f43f5e,#fb7185)"></span>
+                    <span>Coral Sunset</span>
+                  </button>
+                  <button type="button" data-action="set-accent-color" data-color="cyan" class="modern-swatch-btn">
+                    <span class="modern-swatch-orb" style="background:linear-gradient(135deg,#0891b2,#0284c7)"></span>
+                    <span>Cyber Cyan</span>
+                  </button>
+                  <button type="button" data-action="set-accent-color" data-color="violet" class="modern-swatch-btn">
+                    <span class="modern-swatch-orb" style="background:linear-gradient(135deg,#7c3aed,#c026d3)"></span>
+                    <span>Velvet Violet</span>
+                  </button>
+                  <button type="button" data-action="set-accent-color" data-color="amber" class="modern-swatch-btn">
+                    <span class="modern-swatch-orb" style="background:linear-gradient(135deg,#d97706,#f59e0b)"></span>
+                    <span>Liquid Gold</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -2888,6 +3231,12 @@
           headerCustomChar: 'Custom Background Karakter (Senada Warna Tema)',
           themeIconDefaultDesc: 'Logo Betami standar tanpa karakter tombol',
           toastThemeIcon: 'Theme Icon aktif:',
+          uiStyleLabel: 'Gaya Tampilan',
+          uiStyleClassic: 'Classic Clean',
+          uiStyleClassicDesc: 'Tampilan flat bersih & tajam',
+          uiStyleFluid: 'Fluid Modern',
+          uiStyleFluidDesc: 'Kaca halus, gradien & gerak fluid',
+          modernColorsLabel: 'Warna Modern',
           themeColor: 'Warna Tema',
           iconTheme: 'Icon Theme',
           iconThemeFlatClean: 'Flat Tanpa Shape',
@@ -3055,6 +3404,12 @@
           headerCustomChar: 'Custom Character Background (Synced Theme Color)',
           themeIconDefaultDesc: 'Standard Betami logo without button character',
           toastThemeIcon: 'Theme Icon active:',
+          uiStyleLabel: 'UI Style',
+          uiStyleClassic: 'Classic Clean',
+          uiStyleClassicDesc: 'Crisp flat & minimal layout',
+          uiStyleFluid: 'Fluid Modern',
+          uiStyleFluidDesc: 'Frosted glass, gradients & fluid motion',
+          modernColorsLabel: 'Modern Colors',
           themeColor: 'Theme Color',
           iconTheme: 'Icon Theme',
           iconThemeFlatClean: 'Flat No Shape',
@@ -3164,16 +3519,22 @@
       }
 
       const ACCENT_COLORS = {
-        blue:   { labelId: 'Biru',        labelEn: 'Blue',     light: '#1d4ed8', dark: '#3b82f6', linkLight: '#2563eb', linkDark: '#60a5fa' },
-        green:  { labelId: 'Hijau',       labelEn: 'Green',    light: '#15803d', dark: '#22c55e', linkLight: '#16a34a', linkDark: '#4ade80' },
-        purple: { labelId: 'Ungu',        labelEn: 'Purple',   light: '#6d28d9', dark: '#8b5cf6', linkLight: '#7c3aed', linkDark: '#a78bfa' },
-        red:    { labelId: 'Merah',       labelEn: 'Red',      light: '#b91c1c', dark: '#ef4444', linkLight: '#dc2626', linkDark: '#f87171' },
-        pink:   { labelId: 'Pink',        labelEn: 'Pink',     light: '#db2777', dark: '#f472b6', linkLight: '#ec4899', linkDark: '#f9a8d4' },
-        teal:   { labelId: 'Teal',        labelEn: 'Teal',     light: '#0f766e', dark: '#14b8a6', linkLight: '#0d9488', linkDark: '#2dd4bf' },
-        sky:    { labelId: 'Biru Langit', labelEn: 'Sky Blue', light: '#0284c7', dark: '#38bdf8', linkLight: '#0369a1', linkDark: '#7dd3fc' },
-        yellow: { labelId: 'Kuning Emas', labelEn: 'Gold',     light: '#ca8a04', dark: '#eab308', linkLight: '#b45309', linkDark: '#facc15' },
-        orange: { labelId: 'Oranye',      labelEn: 'Orange',   light: '#ea580c', dark: '#f97316', linkLight: '#c2410c', linkDark: '#fb923c' },
-        slate:  { labelId: 'Hitam',       labelEn: 'Black',    light: '#0f172a', dark: '#475569', linkLight: '#334155', linkDark: '#94a3b8' }
+        blue:    { labelId: 'Biru',          labelEn: 'Blue',          light: '#1d4ed8', dark: '#3b82f6', endLight: '#3b82f6', endDark: '#60a5fa', linkLight: '#2563eb', linkDark: '#60a5fa' },
+        green:   { labelId: 'Hijau',         labelEn: 'Green',         light: '#15803d', dark: '#22c55e', endLight: '#10b981', endDark: '#4ade80', linkLight: '#16a34a', linkDark: '#4ade80' },
+        purple:  { labelId: 'Ungu',          labelEn: 'Purple',        light: '#6d28d9', dark: '#8b5cf6', endLight: '#9333ea', endDark: '#a78bfa', linkLight: '#7c3aed', linkDark: '#a78bfa' },
+        red:     { labelId: 'Merah',         labelEn: 'Red',           light: '#b91c1c', dark: '#ef4444', endLight: '#e11d48', endDark: '#f87171', linkLight: '#dc2626', linkDark: '#f87171' },
+        pink:    { labelId: 'Pink',          labelEn: 'Pink',          light: '#db2777', dark: '#f472b6', endLight: '#f43f5e', endDark: '#fb7185', linkLight: '#ec4899', linkDark: '#f9a8d4' },
+        teal:    { labelId: 'Teal',          labelEn: 'Teal',          light: '#0f766e', dark: '#14b8a6', endLight: '#06b6d4', endDark: '#2dd4bf', linkLight: '#0d9488', linkDark: '#2dd4bf' },
+        sky:     { labelId: 'Biru Langit',   labelEn: 'Sky Blue',      light: '#0284c7', dark: '#38bdf8', endLight: '#06b6d4', endDark: '#67e8f9', linkLight: '#0369a1', linkDark: '#7dd3fc' },
+        yellow:  { labelId: 'Kuning Emas',   labelEn: 'Gold',          light: '#ca8a04', dark: '#eab308', endLight: '#f59e0b', endDark: '#facc15', linkLight: '#b45309', linkDark: '#facc15' },
+        orange:  { labelId: 'Oranye',        labelEn: 'Orange',        light: '#ea580c', dark: '#f97316', endLight: '#f59e0b', endDark: '#fb923c', linkLight: '#c2410c', linkDark: '#fb923c' },
+        slate:   { labelId: 'Hitam',         labelEn: 'Black',         light: '#0f172a', dark: '#475569', endLight: '#334155', endDark: '#64748b', linkLight: '#334155', linkDark: '#94a3b8' },
+        indigo:  { labelId: 'Aurora Indigo', labelEn: 'Aurora Indigo', light: '#4f46e5', dark: '#818cf8', endLight: '#7c3aed', endDark: '#a78bfa', linkLight: '#4f46e5', linkDark: '#a5b4fc' },
+        emerald: { labelId: 'Mint Emerald',  labelEn: 'Mint Emerald',  light: '#059669', dark: '#34d399', endLight: '#0d9488', endDark: '#2dd4bf', linkLight: '#059669', linkDark: '#6ee7b7' },
+        coral:   { labelId: 'Coral Sunset',  labelEn: 'Coral Sunset',  light: '#e11d48', dark: '#fb7185', endLight: '#fb7185', endDark: '#fda4af', linkLight: '#e11d48', linkDark: '#fda4af' },
+        cyan:    { labelId: 'Cyber Cyan',    labelEn: 'Cyber Cyan',    light: '#0891b2', dark: '#22d3ee', endLight: '#0284c7', endDark: '#38bdf8', linkLight: '#0891b2', linkDark: '#67e8f9' },
+        violet:  { labelId: 'Velvet Violet', labelEn: 'Velvet Violet', light: '#7c3aed', dark: '#a78bfa', endLight: '#c026d3', endDark: '#e879f9', linkLight: '#7c3aed', linkDark: '#d8b4fe' },
+        amber:   { labelId: 'Liquid Gold',   labelEn: 'Liquid Gold',   light: '#d97706', dark: '#fbbf24', endLight: '#f59e0b', endDark: '#fcd34d', linkLight: '#b45309', linkDark: '#fde68a' }
       };
 
       const POKEMON_THEMES = {
@@ -3469,12 +3830,46 @@
         return Object.prototype.hasOwnProperty.call(HEADER_BG_THEMES, bgKey) ? bgKey : 'default';
       }
 
+      function normalizeUiStyle(style) {
+        return style === 'fluid' ? 'fluid' : 'classic';
+      }
+
+      function getUiStyleLabel(style) {
+        return normalizeUiStyle(style) === 'fluid' ? t('uiStyleFluid') : t('uiStyleClassic');
+      }
+
+      function applyUiStyle(style, persist) {
+        const next = normalizeUiStyle(style);
+        const isFluid = next === 'fluid';
+        document.body.classList.toggle('ui-fluid', isFluid);
+
+        document.querySelectorAll('[data-action="set-ui-style"]').forEach(btn => {
+          const isSelected = btn.dataset.uiStyle === next;
+          btn.classList.toggle('is-active', isSelected);
+          const check = btn.querySelector('.ui-style-check');
+          if (check) check.classList.toggle('hidden', !isSelected);
+        });
+
+        const labelEl = document.getElementById('ui-style-label');
+        if (labelEl) labelEl.textContent = getUiStyleLabel(next);
+
+        store.uiStyle = next;
+        // Sync root/bottom backdrop color cleanly for Fluid vs Classic
+        applyTheme(store.theme || 'white', false);
+        updateSettingsMenuSummaries();
+        if (persist) {
+          saveData(store);
+        }
+        return next;
+      }
+
       function applyAccentColor(colorKey, persist) {
         const next = normalizeAccentColor(colorKey);
         const cfg = ACCENT_COLORS[next];
         const isDark = document.body.classList.contains('theme-dark');
 
         document.body.style.setProperty('--primary', isDark ? cfg.dark : cfg.light);
+        document.body.style.setProperty('--primary-end', isDark ? (cfg.endDark || cfg.linkDark) : (cfg.endLight || cfg.linkLight));
         document.body.style.setProperty('--link', isDark ? cfg.linkDark : cfg.linkLight);
 
         document.querySelectorAll('[data-action="set-accent-color"]').forEach(btn => {
@@ -3699,7 +4094,8 @@
         } else if (headerCfg && headerCfg.bg) {
           meta.setAttribute('content', headerCfg.bg);
         } else {
-          meta.setAttribute('content', isDark ? '#0f172a' : '#ffffff');
+          const isFluid = document.body.classList.contains('ui-fluid');
+          meta.setAttribute('content', isDark ? (isFluid ? '#090d16' : '#0f172a') : (isFluid ? '#f5f7fc' : '#ffffff'));
         }
       }
 
@@ -3761,7 +4157,8 @@
       function applyTheme(theme, persist) {
         const next = theme === 'dark' ? 'dark' : 'white';
         const isDark = next === 'dark';
-        const themeBg = isDark ? '#0f172a' : '#ffffff';
+        const isFluid = document.body.classList.contains('ui-fluid');
+        const themeBg = isDark ? (isFluid ? '#090d16' : '#0f172a') : (isFluid ? '#f5f7fc' : '#ffffff');
         const scheme = isDark ? 'dark' : 'light';
 
         document.documentElement.classList.remove('theme-white', 'theme-dark');
@@ -3849,6 +4246,8 @@
           }
         });
 
+        const uiStyleLabelEl = document.getElementById('ui-style-label');
+        if (uiStyleLabelEl) uiStyleLabelEl.textContent = getUiStyleLabel(store.uiStyle || 'classic');
         const accentLabelEl = document.getElementById('accent-color-label');
         if (accentLabelEl) accentLabelEl.textContent = getAccentLabel(store.accentColor || 'blue');
         const iconThemeLabelEl = document.getElementById('icon-theme-label');
@@ -4954,7 +5353,8 @@
         const elCat = document.getElementById('set-menu-sub-categories');
         const elBak = document.getElementById('set-menu-sub-backup');
 
-        if (elApp) elApp.textContent = `${themeLabel} · ${accentLabel} · ${iconThemeLabel} · ${fontLabel}`;
+        const uiShort = normalizeUiStyle(store.uiStyle) === 'fluid' ? 'Fluid' : 'Classic';
+        if (elApp) elApp.textContent = `${themeLabel} · ${uiShort} · ${accentLabel} · ${fontLabel}`;
         if (elThemeIcon) elThemeIcon.textContent = getThemeIconLabel(store.themeIcon);
         if (elSound) elSound.textContent = soundLabel;
         if (elLang) elLang.textContent = langLabel;
@@ -6312,6 +6712,11 @@
             showToast(nextLang === 'en' ? 'Language: English' : 'Bahasa: Indonesia');
             break;
           }
+          case 'set-ui-style': {
+            const st = applyUiStyle(trigger.dataset.uiStyle, true);
+            showToast(`${t('uiStyleLabel')}: ${getUiStyleLabel(st)}`);
+            break;
+          }
           case 'set-accent-color': {
             const key = applyAccentColor(trigger.dataset.color, true);
             showToast(`${t('themeColor')} ${getAccentLabel(key)}`);
@@ -7038,6 +7443,7 @@
           exportedAt: new Date().toISOString(),
           data: {
             theme: store.theme === 'dark' ? 'dark' : 'white',
+            uiStyle: normalizeUiStyle(store.uiStyle),
             lang: normalizeLang(store.lang),
             accentColor: normalizeAccentColor(store.accentColor),
             iconTheme: normalizeIconTheme(store.iconTheme),
@@ -7239,6 +7645,7 @@
 
           store = {
             theme: src.theme === 'dark' ? 'dark' : 'white',
+            uiStyle: normalizeUiStyle(src.uiStyle),
             lang: normalizeLang(src.lang),
             accentColor: normalizeAccentColor(src.accentColor),
             iconTheme: normalizeIconTheme(src.iconTheme),
@@ -7304,6 +7711,7 @@
           editingSettingsId = null;
 
           saveData(store);
+          applyUiStyle(store.uiStyle || 'classic', false);
           applyTheme(store.theme, false);
           applyAccentColor(store.accentColor, false);
           applyIconTheme(store.iconTheme, false);
@@ -7372,6 +7780,7 @@
         saveData(store);
       }
 
+      applyUiStyle(store.uiStyle || 'classic', false);
       applyTheme(store.theme || 'white', false);
       applyAccentColor(store.accentColor || 'blue', false);
       applyIconTheme(store.iconTheme || 'flat-clean', false);
